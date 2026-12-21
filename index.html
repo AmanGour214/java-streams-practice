@@ -1,0 +1,1730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java Streams practice</title>
+<style>
+:root{
+  --bg:#f6f6f3; --panel:#ffffff; --panel-2:#fafaf8; --ink:#1c1c1e; --muted:#6a6a70; --line:#e3e3de;
+  --accent:#2d6ad8; --accent-soft:#e8f0fd; --accent-ink:#ffffff;
+  --ok:#1d8048; --ok-soft:#e3f4ea; --warn:#a86a12; --warn-soft:#fbf0dc; --bad:#b93a2b;
+  --code-bg:#f3f3ef; --kw:#7c3aed; --str:#0e7a3c; --num:#b4530a; --com:#8a8a90;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141416; --panel:#1d1d20; --panel-2:#222226; --ink:#ececee; --muted:#9a9aa2; --line:#303035;
+    --accent:#6c9cff; --accent-soft:#1f2a44; --accent-ink:#0d1220;
+    --ok:#4cc27e; --ok-soft:#173023; --warn:#e2a64a; --warn-soft:#33270f; --bad:#ff7b6b;
+    --code-bg:#17171a; --kw:#c4a0ff; --str:#7fd49b; --num:#f0b070; --com:#7c7c84;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141416; --panel:#1d1d20; --panel-2:#222226; --ink:#ececee; --muted:#9a9aa2; --line:#303035;
+  --accent:#6c9cff; --accent-soft:#1f2a44; --accent-ink:#0d1220;
+  --ok:#4cc27e; --ok-soft:#173023; --warn:#e2a64a; --warn-soft:#33270f; --bad:#ff7b6b;
+  --code-bg:#17171a; --kw:#c4a0ff; --str:#7fd49b; --num:#f0b070; --com:#7c7c84;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre,textarea.editor{font-family:"JetBrains Mono","Fira Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px}
+code{background:var(--code-bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:8px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.ghost{background:transparent}
+button.danger{color:var(--bad)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+
+header.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+header.top .brand{font-weight:700;font-size:16px;color:var(--ink);white-space:nowrap}
+header.top .bar{flex:1;min-width:140px;display:flex;align-items:center;gap:10px}
+.pbar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden;max-width:320px}
+.pbar>i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+.ptext{font-size:13px;color:var(--muted);white-space:nowrap}
+header.top nav{display:flex;gap:6px;flex-wrap:wrap}
+#menuBtn{display:none}
+
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 56px)}
+aside{border-right:1px solid var(--line);background:var(--panel-2);padding:12px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto}
+aside .filters{display:flex;gap:6px;margin-bottom:10px}
+aside .filters select{width:auto}
+aside details{margin-bottom:4px}
+aside summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;font-weight:600;font-size:14px}
+aside summary::-webkit-details-marker{display:none}
+aside summary:hover{background:var(--line)}
+aside summary .cnt{font-weight:500;font-size:12px;color:var(--muted)}
+aside ul{list-style:none;margin:2px 0 8px;padding:0}
+aside li a{display:flex;gap:8px;align-items:center;padding:4px 8px 4px 14px;border-radius:6px;color:var(--ink);font-size:13.5px}
+aside li a:hover{background:var(--line);text-decoration:none}
+aside li a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+aside li a .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted);flex:none}
+.dot.attempted{background:var(--warn);border-color:var(--warn)}
+.dot.solved{background:var(--ok);border-color:var(--ok)}
+.lv{font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px;flex:none}
+.lv.E{color:var(--ok);background:var(--ok-soft)}
+.lv.M{color:var(--warn);background:var(--warn-soft)}
+.lv.H{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+
+main{padding:24px 32px 64px;max-width:980px;width:100%}
+h1{font-size:24px;margin:4px 0 8px;line-height:1.25}
+h2{font-size:18px;margin:24px 0 8px}
+.crumbs{font-size:13px;color:var(--muted)}
+.qtitle{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);margin:12px 0}
+.prompt{font-size:15.5px}
+.prompt p{margin:.4em 0}
+.lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 0 6px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word}
+pre.code,.exp pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto}
+.exp pre{border-left:3px solid var(--ok)}
+pre.code .k{color:var(--kw);font-weight:600}
+pre.code .s{color:var(--str)}
+pre.code .n{color:var(--num)}
+pre.code .c{color:var(--com);font-style:italic}
+details.data{margin-top:10px}
+details.data summary{cursor:pointer;color:var(--accent);font-size:13.5px}
+details.data pre{margin-top:8px}
+textarea.editor{min-height:220px;resize:vertical;tab-size:4;background:var(--code-bg);line-height:1.5;padding:12px 14px;white-space:pre;overflow:auto}
+textarea.notes{min-height:90px;resize:vertical}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line);background:var(--panel)}
+.seg button:last-child{border-right:0}
+.seg button.on[data-s="todo"]{background:var(--line)}
+.seg button.on[data-s="attempted"]{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.seg button.on[data-s="solved"]{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.saved{font-size:12.5px;color:var(--muted)}
+.hint{background:var(--accent-soft);border-radius:8px;padding:10px 14px;margin-top:10px}
+.reveal{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.warnnote{font-size:12.5px;color:var(--warn);margin:8px 0 0}
+.meta{font-size:12.5px;color:var(--muted);margin-top:14px}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+.pn a{max-width:48%}
+.kbd{font-size:12px;color:var(--muted)}
+kbd{font-family:inherit;font-size:11.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tcard{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--ink);box-shadow:var(--shadow)}
+.tcard:hover{border-color:var(--accent);text-decoration:none}
+.tcard b{display:block;margin-bottom:6px}
+.tcard .pbar{max-width:none;margin-top:8px}
+.tcard small{color:var(--muted)}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:120px;box-shadow:var(--shadow)}
+.stat .v{font-size:24px;font-weight:700}
+.stat .l{font-size:12.5px;color:var(--muted)}
+.intro{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:12px 16px}
+.qlist{list-style:none;padding:0;margin:0}
+.qlist li a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink)}
+.qlist li a:hover{background:var(--panel-2);text-decoration:none}
+
+.jentry{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;box-shadow:var(--shadow)}
+.jentry .jh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.jentry .jh a{font-weight:600}
+.jentry .jm{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.jentry .jn{white-space:pre-wrap;margin-top:8px;font-size:14px;border-left:3px solid var(--line);padding-left:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tag{font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--line);color:var(--muted)}
+.tag.peek{background:var(--warn-soft);color:var(--warn)}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+.empty{color:var(--muted);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;transition:transform .25s;z-index:50;max-width:calc(100% - 32px)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.banner{background:var(--warn-soft);color:var(--warn);padding:8px 16px;font-size:13.5px;border-bottom:1px solid var(--line)}
+.runout{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.runhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;font-size:13.5px;font-weight:600;border-bottom:1px solid var(--line)}
+.runhead.ok{background:var(--ok-soft);color:var(--ok)}
+.runhead.warn{background:var(--warn-soft);color:var(--warn)}
+.runhead.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.runhead.info{background:var(--panel-2);color:var(--muted)}
+.runhead .ms{font-weight:400;color:var(--muted);margin-left:auto;font-size:12.5px}
+.runout pre{padding:12px 14px;max-height:420px;overflow:auto;background:var(--code-bg);font-size:13px;min-height:40px}
+.cmp{display:grid;grid-template-columns:1fr 1fr}
+.cmp>div+div{border-left:1px solid var(--line)}
+.cmp .sub{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:6px 14px 0;background:var(--code-bg)}
+.runout .help{padding:12px 14px;font-size:14px}
+#runnerBadge{cursor:pointer;white-space:nowrap}
+#runnerBadge.up{background:var(--ok-soft);color:var(--ok)}
+#runnerBadge.down{background:var(--warn-soft);color:var(--warn)}
+#syncBadge.up{background:var(--ok-soft);color:var(--ok)}
+#syncBadge.down{background:var(--warn-soft);color:var(--warn)}
+@media (max-width:860px){ .cmp{grid-template-columns:1fr} .cmp>div+div{border-left:0;border-top:1px solid var(--line)} }
+
+@media (max-width:860px){
+  #menuBtn{display:inline-block}
+  .layout{grid-template-columns:1fr}
+  aside{display:none;position:static;height:auto;max-height:60vh;border-right:0;border-bottom:1px solid var(--line)}
+  aside.open{display:block}
+  main{padding:16px 16px 48px}
+  header.top .bar{order:3;flex-basis:100%}
+  .form .row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="storageBanner" class="banner" hidden>This browser is blocking local storage, so your work will not be kept after you close the tab. Use <b>Export backup</b> before closing.</div>
+<header class="top">
+  <button id="menuBtn" class="ghost" aria-label="Show questions">☰</button>
+  <a class="brand" href="#">Java Streams practice</a>
+  <div class="bar"><div class="pbar"><i id="pbarFill"></i></div><span class="ptext" id="ptext"></span></div>
+  <span id="runnerBadge" class="tag" title="Status of the local Java runner"></span>
+  <span id="syncBadge" class="tag" style="cursor:pointer;white-space:nowrap"></span>
+  <nav>
+    <button onclick="location.hash='#sync'" title="Sync your progress across devices">Sync</button>
+    <button onclick="location.hash='#play'" title="Free editor to try anything">Playground</button>
+    <button id="randomBtn" title="Open a random question you haven't solved">Random</button>
+    <button onclick="location.hash='#journal'">Journal</button>
+    <button onclick="location.hash='#add'">+ My question</button>
+    <button onclick="location.hash='#setup'">How to run</button>
+    <button id="exportBtn" title="Download all your work as a JSON file">Export backup</button>
+    <button id="importBtn" title="Load a backup file">Import</button>
+    <button id="mdBtn" title="Download your journal as Markdown">Export .md</button>
+    <button id="themeBtn" class="ghost" title="Theme">◐</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </nav>
+</header>
+<div class="layout">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const R = String.raw;
+
+/* ------------------------------------------------------------------ data */
+const DATA = R`record Employee(String name, String dept, double salary, int age, String city) {}
+
+List<Employee> emps = List.of(
+        new Employee("Asha",  "Engineering", 120000, 29, "Bangalore"),
+        new Employee("Ravi",  "Engineering",  95000, 35, "Hyderabad"),
+        new Employee("Meena", "HR",           60000, 41, "Chennai"),
+        new Employee("John",  "Sales",        70000, 26, "Bangalore"),
+        new Employee("Priya", "Sales",        82000, 31, "Mumbai"),
+        new Employee("Karan", "Engineering", 150000, 45, "Bangalore"),
+        new Employee("Divya", "HR",           58000, 23, "Hyderabad"),
+        new Employee("Arjun", "Finance",      99000, 38, "Mumbai"));
+
+List<Integer> nums  = List.of(5, 3, 8, 1, 9, 2, 8, 7, 3, 10);
+List<String>  words = List.of("apple", "banana", "cherry", "date", "fig", "grape", "banana", "kiwi", "apple");
+String sentence = "the quick brown fox jumps over the lazy dog the end";`;
+
+const TOPICS = [
+  {id:'basics', name:'Filter & map', intro:`A stream is a pipeline: <b>source → intermediate operations → one terminal operation</b>. <code>filter(predicate)</code> keeps elements that match; <code>map(fn)</code> turns each element into something else. Nothing runs until the terminal operation (<code>toList()</code>, <code>collect</code>, <code>forEach</code>, <code>count</code>…) is called.`},
+  {id:'slice', name:'Limit, skip, distinct', intro:`<code>limit(n)</code> keeps the first n, <code>skip(n)</code> drops the first n, <code>distinct()</code> removes duplicates using <code>equals</code>/<code>hashCode</code>. Together, <code>skip</code> and <code>limit</code> give you paging.`},
+  {id:'terminal', name:'Matching & finding', intro:`Short-circuit terminal operations stop as soon as they know the answer: <code>anyMatch</code>, <code>allMatch</code>, <code>noneMatch</code>, <code>findFirst</code>, <code>findAny</code>. <code>max</code>/<code>min</code> take a <code>Comparator</code> and return an <code>Optional</code>. <code>count()</code> returns a <code>long</code>.`},
+  {id:'reduce', name:'Reduce', intro:`<code>reduce</code> folds a stream into one value. <code>reduce(identity, accumulator)</code> returns a value; <code>reduce(accumulator)</code> returns an <code>Optional</code> (the stream might be empty); <code>reduce(identity, accumulator, combiner)</code> lets the result type differ from the element type.`},
+  {id:'sort', name:'Sorting', intro:`<code>sorted()</code> uses natural order; <code>sorted(comparator)</code> uses yours. Build comparators with <code>Comparator.comparing(key)</code>, chain them with <code>thenComparing</code>, and flip them with <code>reversed()</code> or <code>Comparator.reverseOrder()</code>.`},
+  {id:'collect', name:'Collectors', intro:`<code>collect(Collector)</code> is the most flexible terminal operation. Common ones: <code>toList</code>, <code>toSet</code>, <code>toMap</code>, <code>joining</code>, <code>averagingX</code>, <code>summingX</code>, <code>summarizingX</code>, <code>toCollection(TreeSet::new)</code>.`},
+  {id:'group', name:'Grouping & partitioning', intro:`<code>groupingBy(classifier)</code> builds a <code>Map&lt;K, List&lt;T&gt;&gt;</code>. Pass a second "downstream" collector to change what each group holds (<code>counting()</code>, <code>mapping(...)</code>, <code>averagingDouble(...)</code>, another <code>groupingBy</code>…). Pass a map factory like <code>TreeMap::new</code> for sorted keys. <code>partitioningBy</code> always splits into <code>true</code>/<code>false</code>.`},
+  {id:'flat', name:'flatMap', intro:`<code>flatMap(fn)</code> maps each element to a <i>stream</i> and then joins all those streams into one. Use it to flatten nested lists, split strings into words or characters, or build pairs.`},
+  {id:'prim', name:'Primitive streams', intro:`<code>IntStream</code>, <code>LongStream</code> and <code>DoubleStream</code> avoid boxing and add <code>sum()</code>, <code>average()</code>, <code>range</code>, <code>rangeClosed</code> and <code>summaryStatistics()</code>. Go to them with <code>mapToInt</code>/<code>mapToDouble</code>, come back with <code>boxed()</code> or <code>mapToObj</code>.`},
+  {id:'opt', name:'Optional', intro:`<code>Optional</code> is what <code>findFirst</code>, <code>max</code>, <code>min</code> and one-argument <code>reduce</code> return. Chain it with <code>map</code>, <code>filter</code>, <code>flatMap</code>, and finish with <code>orElse</code>, <code>orElseGet</code>, <code>orElseThrow</code> or <code>ifPresent</code>. Avoid calling <code>get()</code> without checking.`},
+  {id:'classic', name:'Interview classics', intro:`Questions that come up again and again in Java interviews. Most combine <code>chars()</code>, <code>groupingBy</code> with <code>LinkedHashMap::new</code> (to keep order), and a final <code>filter</code>/<code>findFirst</code>.`},
+  {id:'adv', name:'Advanced & gotchas', intro:`How streams actually run: lazy evaluation, one element at a time through the whole pipeline, short-circuiting, single use, and what goes wrong with side effects in parallel streams. Plus newer APIs: <code>takeWhile</code>, <code>dropWhile</code>, <code>teeing</code>, three-argument <code>iterate</code>, custom collectors.`},
+  {id:'mine', name:'My questions', intro:`Questions you added yourself. Use <b>+ My question</b> in the top bar to add one, for example something you were asked in an interview.`},
+];
+
+const Q = [];
+function add(t, l, title, q, exp, hint, sol){
+  const n = Q.filter(x => x.t === t).length + 1;
+  Q.push({id: t + '-' + n, t, l, title, q, exp, hint, sol});
+}
+
+/* --- Filter & map --- */
+add('basics','E','Even numbers',
+ `From <code>nums</code>, collect only the even numbers into a list, in their original order.`,
+ `[8, 2, 8, 10]`,
+ `<code>filter(n -&gt; n % 2 == 0)</code>, then <code>toList()</code>.`,
+R`List<Integer> evens = nums.stream()
+        .filter(n -> n % 2 == 0)
+        .toList();              // Java 16+; older: .collect(Collectors.toList())
+System.out.println(evens);`);
+add('basics','E','Square every number',
+ `Turn every number in <code>nums</code> into its square.`,
+ `[25, 9, 64, 1, 81, 4, 64, 49, 9, 100]`,
+ `<code>map(n -&gt; n * n)</code>.`,
+R`List<Integer> squares = nums.stream()
+        .map(n -> n * n)
+        .toList();
+System.out.println(squares);`);
+add('basics','E','Uppercase words',
+ `Convert every word in <code>words</code> to upper case.`,
+ `[APPLE, BANANA, CHERRY, DATE, FIG, GRAPE, BANANA, KIWI, APPLE]`,
+ `A method reference works here: <code>String::toUpperCase</code>.`,
+R`List<String> upper = words.stream()
+        .map(String::toUpperCase)
+        .toList();
+System.out.println(upper);`);
+add('basics','E','Word lengths',
+ `Produce a list holding the length of each word in <code>words</code>.`,
+ `[5, 6, 6, 4, 3, 5, 6, 4, 5]`,
+ `<code>map(String::length)</code>.`,
+R`List<Integer> lengths = words.stream()
+        .map(String::length)
+        .toList();
+System.out.println(lengths);`);
+add('basics','E','Who works in Bangalore?',
+ `List the <b>names</b> of employees whose city is Bangalore.`,
+ `[Asha, John, Karan]`,
+ `<code>filter</code> on <code>city()</code> first, then <code>map(Employee::name)</code>. Order matters: after mapping to names you no longer have the city.`,
+R`List<String> names = emps.stream()
+        .filter(e -> e.city().equals("Bangalore"))
+        .map(Employee::name)
+        .toList();
+System.out.println(names);`);
+add('basics','M','Engineers earning over 100k',
+ `Names of employees in <b>Engineering</b> whose salary is <b>more than 100000</b>.`,
+ `[Asha, Karan]`,
+ `Two <code>filter</code> calls, or one with <code>&amp;&amp;</code>. Both are fine.`,
+R`List<String> names = emps.stream()
+        .filter(e -> e.dept().equals("Engineering"))
+        .filter(e -> e.salary() > 100_000)
+        .map(Employee::name)
+        .toList();
+System.out.println(names);`);
+
+/* --- Limit, skip, distinct --- */
+add('slice','E','Remove duplicate words',
+ `Return the words from <code>words</code> without duplicates, keeping first-seen order.`,
+ `[apple, banana, cherry, date, fig, grape, kiwi]`,
+ `<code>distinct()</code> keeps the first occurrence of each element.`,
+R`List<String> unique = words.stream()
+        .distinct()
+        .toList();
+System.out.println(unique);`);
+add('slice','E','First three numbers greater than 4',
+ `From <code>nums</code>, take the first 3 numbers that are greater than 4.`,
+ `[5, 8, 9]`,
+ `<code>filter</code> then <code>limit(3)</code>. The stream stops reading once it has 3.`,
+R`List<Integer> firstThree = nums.stream()
+        .filter(n -> n > 4)
+        .limit(3)
+        .toList();
+System.out.println(firstThree);`);
+add('slice','E','Skip the first five',
+ `Drop the first 5 numbers of <code>nums</code> and keep the rest.`,
+ `[2, 8, 7, 3, 10]`,
+ `<code>skip(5)</code>.`,
+R`List<Integer> rest = nums.stream()
+        .skip(5)
+        .toList();
+System.out.println(rest);`);
+add('slice','M','Page 2 of employees',
+ `Show employees as pages of 3 (in list order). Return the <b>names</b> on page 2 (pages start at 1). Write it so the page number is a variable.`,
+ `[John, Priya, Karan]`,
+ `Page <i>p</i> of size <i>s</i> is <code>skip((p - 1) * s)</code> followed by <code>limit(s)</code>.`,
+R`int page = 2, size = 3;
+List<String> pageNames = emps.stream()
+        .skip((long) (page - 1) * size)
+        .limit(size)
+        .map(Employee::name)
+        .toList();
+System.out.println(pageNames);`);
+
+/* --- Matching & finding --- */
+add('terminal','E','Count long words',
+ `How many words in <code>words</code> have <b>more than 4</b> letters? (Count duplicates too.)`,
+ `6`,
+ `<code>filter</code> then <code>count()</code>. Note that <code>count()</code> returns a <code>long</code>.`,
+R`long count = words.stream()
+        .filter(w -> w.length() > 4)
+        .count();
+System.out.println(count);`);
+add('terminal','E','any / all / none',
+ `Print three booleans on one line: is <b>any</b> salary above 140000? Are <b>all</b> employees at least 21? Is there <b>no</b> one in the "Legal" department?`,
+ `true true true`,
+ `<code>anyMatch</code>, <code>allMatch</code>, <code>noneMatch</code>. Each one stops as early as it can.`,
+R`boolean anyRich  = emps.stream().anyMatch(e -> e.salary() > 140_000);
+boolean allAdult = emps.stream().allMatch(e -> e.age() >= 21);
+boolean noLegal  = emps.stream().noneMatch(e -> e.dept().equals("Legal"));
+System.out.println(anyRich + " " + allAdult + " " + noLegal);`);
+add('terminal','E','First person in HR',
+ `Find the <b>first</b> employee in the HR department and print their name.`,
+ `Meena`,
+ `<code>findFirst()</code> returns an <code>Optional</code>; use <code>map(Employee::name)</code> on it.`,
+R`String name = emps.stream()
+        .filter(e -> e.dept().equals("HR"))
+        .findFirst()
+        .map(Employee::name)
+        .orElse("nobody");
+System.out.println(name);`);
+add('terminal','E','Largest and smallest number',
+ `Find the max and min of <code>nums</code> and print <code>max=… min=…</code>.`,
+ `max=10 min=1`,
+ `<code>max(Integer::compare)</code> or <code>max(Comparator.naturalOrder())</code>. Both return <code>Optional&lt;Integer&gt;</code>.`,
+R`int max = nums.stream().max(Integer::compare).orElseThrow();
+int min = nums.stream().min(Integer::compare).orElseThrow();
+System.out.println("max=" + max + " min=" + min);`);
+add('terminal','M','Oldest employee',
+ `Who is the oldest employee? Print their name and age like <code>Karan (45)</code>.`,
+ `Karan (45)`,
+ `<code>max(Comparator.comparingInt(Employee::age))</code>.`,
+R`Employee oldest = emps.stream()
+        .max(Comparator.comparingInt(Employee::age))
+        .orElseThrow();
+System.out.println(oldest.name() + " (" + oldest.age() + ")");`);
+
+/* --- Reduce --- */
+add('reduce','E','Sum with reduce',
+ `Add up all of <code>nums</code> using <code>reduce</code> (not <code>sum()</code>).`,
+ `56`,
+ `<code>reduce(0, (a, b) -&gt; a + b)</code>, or <code>reduce(0, Integer::sum)</code>. 0 is the identity: the starting value that changes nothing.`,
+R`int total = nums.stream().reduce(0, Integer::sum);
+System.out.println(total);`);
+add('reduce','E','Product of 1 to 5',
+ `Multiply the numbers 1 to 5 together (5 factorial) with <code>reduce</code>.`,
+ `120`,
+ `<code>IntStream.rangeClosed(1, 5)</code>. For multiplication, the identity is 1, not 0.`,
+R`int product = IntStream.rangeClosed(1, 5).reduce(1, (a, b) -> a * b);
+System.out.println(product);`);
+add('reduce','E','Max with reduce',
+ `Find the largest number in <code>nums</code> with <code>reduce</code>.`,
+ `10`,
+ `<code>reduce(Integer::max)</code> with no identity returns an <code>Optional</code>.`,
+R`int max = nums.stream().reduce(Integer::max).orElseThrow();
+System.out.println(max);`);
+add('reduce','M','Longest word',
+ `Using <code>reduce</code>, find the longest word in <code>words</code>. If two words are equally long, keep the one that came first.`,
+ `banana`,
+ `<code>(a, b) -&gt; a.length() &gt;= b.length() ? a : b</code>. The <code>&gt;=</code> is what keeps the first one on a tie.`,
+R`String longest = words.stream()
+        .reduce((a, b) -> a.length() >= b.length() ? a : b)
+        .orElse("");
+System.out.println(longest);`);
+add('reduce','M','Total salary, three-argument reduce',
+ `Compute the total salary of all employees straight from <code>Stream&lt;Employee&gt;</code> using the <b>three-argument</b> <code>reduce</code> (no <code>map</code> first).`,
+ `734000.0`,
+ `<code>reduce(identity, accumulator, combiner)</code>: the accumulator is <code>(Double acc, Employee e) -&gt; acc + e.salary()</code>, the combiner merges two partial sums (used by parallel streams): <code>Double::sum</code>.`,
+R`double total = emps.stream()
+        .reduce(0.0, (acc, e) -> acc + e.salary(), Double::sum);
+System.out.println(total);
+// In real code you'd write: emps.stream().mapToDouble(Employee::salary).sum()`);
+
+/* --- Sorting --- */
+add('sort','E','Sort numbers',
+ `Sort <code>nums</code> in ascending order (keep duplicates).`,
+ `[1, 2, 3, 3, 5, 7, 8, 8, 9, 10]`,
+ `<code>sorted()</code>.`,
+R`List<Integer> sorted = nums.stream().sorted().toList();
+System.out.println(sorted);`);
+add('sort','E','Unique numbers, largest first',
+ `Distinct numbers from <code>nums</code>, sorted from largest to smallest.`,
+ `[10, 9, 8, 7, 5, 3, 2, 1]`,
+ `<code>sorted(Comparator.reverseOrder())</code>.`,
+R`List<Integer> desc = nums.stream()
+        .distinct()
+        .sorted(Comparator.reverseOrder())
+        .toList();
+System.out.println(desc);`);
+add('sort','M','Employees by salary, highest first',
+ `List employee names ordered by salary, highest first.`,
+ `[Karan, Asha, Arjun, Ravi, Priya, John, Meena, Divya]`,
+ `<code>Comparator.comparingDouble(Employee::salary).reversed()</code>.`,
+R`List<String> names = emps.stream()
+        .sorted(Comparator.comparingDouble(Employee::salary).reversed())
+        .map(Employee::name)
+        .toList();
+System.out.println(names);`);
+add('sort','M','By department, then salary high to low',
+ `Sort employees by department name (A to Z); inside a department, by salary from highest to lowest. Print names.`,
+ `[Karan, Asha, Ravi, Arjun, Meena, Divya, Priya, John]`,
+ `<code>Comparator.comparing(Employee::dept).thenComparing(Employee::salary, Comparator.reverseOrder())</code>. Careful: calling <code>.reversed()</code> at the end would reverse <i>both</i> keys.`,
+R`List<String> names = emps.stream()
+        .sorted(Comparator.comparing(Employee::dept)
+                .thenComparing(Employee::salary, Comparator.reverseOrder()))
+        .map(Employee::name)
+        .toList();
+System.out.println(names);`);
+add('sort','M','Top 3 earners',
+ `Names of the 3 highest-paid employees.`,
+ `[Karan, Asha, Arjun]`,
+ `Sort descending, then <code>limit(3)</code>.`,
+R`List<String> top3 = emps.stream()
+        .sorted(Comparator.comparingDouble(Employee::salary).reversed())
+        .limit(3)
+        .map(Employee::name)
+        .toList();
+System.out.println(top3);`);
+add('sort','M','Second highest salary',
+ `Find the second highest <b>salary value</b> (a classic). Make it work even if two people shared the top salary.`,
+ `120000.0`,
+ `Map to salary, <code>distinct()</code>, sort descending, <code>skip(1)</code>, <code>findFirst()</code>.`,
+R`double second = emps.stream()
+        .map(Employee::salary)
+        .distinct()
+        .sorted(Comparator.reverseOrder())
+        .skip(1)
+        .findFirst()
+        .orElseThrow();
+System.out.println(second);`);
+add('sort','E','Words by length, then alphabetically',
+ `Distinct words sorted by length (shortest first); words of the same length in alphabetical order.`,
+ `[fig, date, kiwi, apple, grape, banana, cherry]`,
+ `<code>Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder())</code>.`,
+R`List<String> sorted = words.stream()
+        .distinct()
+        .sorted(Comparator.comparingInt(String::length)
+                .thenComparing(Comparator.naturalOrder()))
+        .toList();
+System.out.println(sorted);`);
+
+/* --- Collectors --- */
+add('collect','E','Join names',
+ `Make one string of all employee names, separated by <code>", "</code> and wrapped in square brackets.`,
+ `[Asha, Ravi, Meena, John, Priya, Karan, Divya, Arjun]`,
+ `<code>Collectors.joining(delimiter, prefix, suffix)</code>.`,
+R`String joined = emps.stream()
+        .map(Employee::name)
+        .collect(Collectors.joining(", ", "[", "]"));
+System.out.println(joined);`);
+add('collect','E','Average salary',
+ `What is the average salary of all employees?`,
+ `91750.0`,
+ `<code>Collectors.averagingDouble(Employee::salary)</code>, or <code>mapToDouble(...).average()</code>.`,
+R`double avg = emps.stream()
+        .collect(Collectors.averagingDouble(Employee::salary));
+System.out.println(avg);`);
+add('collect','M','Salary statistics in one pass',
+ `Get count, sum, min, average and max of salaries in a single pass and print the result object.`,
+ `DoubleSummaryStatistics{count=8, sum=734000.000000, min=58000.000000, average=91750.000000, max=150000.000000}`,
+ `<code>Collectors.summarizingDouble(Employee::salary)</code>.`,
+R`DoubleSummaryStatistics stats = emps.stream()
+        .collect(Collectors.summarizingDouble(Employee::salary));
+System.out.println(stats);`);
+add('collect','M','Name → salary map',
+ `Build a <code>Map&lt;String, Double&gt;</code> from name to salary, and print Karan's salary from it.`,
+ `150000.0`,
+ `<code>Collectors.toMap(Employee::name, Employee::salary)</code>. Ask yourself: what happens if two employees had the same name?`,
+R`Map<String, Double> salaryByName = emps.stream()
+        .collect(Collectors.toMap(Employee::name, Employee::salary));
+System.out.println(salaryByName.get("Karan"));
+// Duplicate keys throw IllegalStateException; pass a merge function as 3rd argument to handle them.`);
+add('collect','M','toMap with duplicate keys',
+ `Build a map from each word in <code>words</code> to its length. <code>words</code> has duplicates. Keep the map in first-seen order.`,
+ `{apple=5, banana=6, cherry=6, date=4, fig=3, grape=5, kiwi=4}`,
+ `Use the 4-argument <code>toMap(key, value, merge, mapFactory)</code>: merge <code>(a, b) -&gt; a</code>, factory <code>LinkedHashMap::new</code>.`,
+R`Map<String, Integer> lengths = words.stream()
+        .collect(Collectors.toMap(
+                w -> w,
+                String::length,
+                (a, b) -> a,            // what to do when a key repeats
+                LinkedHashMap::new));   // keeps insertion order
+System.out.println(lengths);`);
+add('collect','E','Sorted set of words',
+ `Collect <code>words</code> into a <code>TreeSet</code> (unique and sorted).`,
+ `[apple, banana, cherry, date, fig, grape, kiwi]`,
+ `<code>Collectors.toCollection(TreeSet::new)</code>.`,
+R`TreeSet<String> set = words.stream()
+        .collect(Collectors.toCollection(TreeSet::new));
+System.out.println(set);`);
+
+/* --- Grouping & partitioning --- */
+add('group','E','Names by department',
+ `Group employee <b>names</b> by department, with departments in alphabetical order.`,
+ `{Engineering=[Asha, Ravi, Karan], Finance=[Arjun], HR=[Meena, Divya], Sales=[John, Priya]}`,
+ `<code>groupingBy(Employee::dept, TreeMap::new, Collectors.mapping(Employee::name, Collectors.toList()))</code>.`,
+R`Map<String, List<String>> byDept = emps.stream()
+        .collect(Collectors.groupingBy(
+                Employee::dept,
+                TreeMap::new,
+                Collectors.mapping(Employee::name, Collectors.toList())));
+System.out.println(byDept);`);
+add('group','E','Headcount per department',
+ `How many employees are in each department? Sorted keys.`,
+ `{Engineering=3, Finance=1, HR=2, Sales=2}`,
+ `Downstream <code>Collectors.counting()</code> (gives <code>Long</code> values).`,
+R`Map<String, Long> counts = emps.stream()
+        .collect(Collectors.groupingBy(Employee::dept, TreeMap::new, Collectors.counting()));
+System.out.println(counts);`);
+add('group','M','Average salary per department',
+ `Average salary for each department. Sorted keys.`,
+ `{Engineering=121666.66666666667, Finance=99000.0, HR=59000.0, Sales=76000.0}`,
+ `Downstream <code>Collectors.averagingDouble(Employee::salary)</code>.`,
+R`Map<String, Double> avg = emps.stream()
+        .collect(Collectors.groupingBy(Employee::dept, TreeMap::new,
+                Collectors.averagingDouble(Employee::salary)));
+System.out.println(avg);`);
+add('group','H','Highest-paid person in each department',
+ `For each department, the <b>name</b> of the highest-paid employee. Values should be plain <code>String</code>s, not <code>Optional</code>.`,
+ `{Engineering=Karan, Finance=Arjun, HR=Meena, Sales=Priya}`,
+ `<code>maxBy</code> gives <code>Optional&lt;Employee&gt;</code>. Wrap it: <code>collectingAndThen(maxBy(...), o -&gt; o.get().name())</code>. Another way: <code>toMap</code> with <code>BinaryOperator.maxBy</code>.`,
+R`Map<String, String> topByDept = emps.stream()
+        .collect(Collectors.groupingBy(Employee::dept, TreeMap::new,
+                Collectors.collectingAndThen(
+                        Collectors.maxBy(Comparator.comparingDouble(Employee::salary)),
+                        o -> o.get().name())));
+System.out.println(topByDept);`);
+add('group','E','Word frequency',
+ `How many times does each word appear in <code>words</code>? Sorted keys.`,
+ `{apple=2, banana=2, cherry=1, date=1, fig=1, grape=1, kiwi=1}`,
+ `<code>groupingBy(Function.identity(), TreeMap::new, counting())</code>.`,
+R`Map<String, Long> freq = words.stream()
+        .collect(Collectors.groupingBy(Function.identity(), TreeMap::new, Collectors.counting()));
+System.out.println(freq);`);
+add('group','M','Group words by length',
+ `Group <code>words</code> by their length (keep duplicates), lengths in ascending order.`,
+ `{3=[fig], 4=[date, kiwi], 5=[apple, grape, apple], 6=[banana, cherry, banana]}`,
+ `<code>groupingBy(String::length, TreeMap::new, toList())</code>.`,
+R`Map<Integer, List<String>> byLen = words.stream()
+        .collect(Collectors.groupingBy(String::length, TreeMap::new, Collectors.toList()));
+System.out.println(byLen);`);
+add('group','H','Department → city → headcount',
+ `Two-level grouping: department, then city inside it, then a count. Both levels sorted.`,
+ `{Engineering={Bangalore=2, Hyderabad=1}, Finance={Mumbai=1}, HR={Chennai=1, Hyderabad=1}, Sales={Bangalore=1, Mumbai=1}}`,
+ `The downstream collector of the outer <code>groupingBy</code> is another <code>groupingBy</code>.`,
+R`Map<String, Map<String, Long>> nested = emps.stream()
+        .collect(Collectors.groupingBy(Employee::dept, TreeMap::new,
+                Collectors.groupingBy(Employee::city, TreeMap::new, Collectors.counting())));
+System.out.println(nested);`);
+add('group','M','Total salary per city',
+ `Sum of salaries for each city. Sorted keys.`,
+ `{Bangalore=340000.0, Chennai=60000.0, Hyderabad=153000.0, Mumbai=181000.0}`,
+ `Downstream <code>Collectors.summingDouble(Employee::salary)</code>.`,
+R`Map<String, Double> byCity = emps.stream()
+        .collect(Collectors.groupingBy(Employee::city, TreeMap::new,
+                Collectors.summingDouble(Employee::salary)));
+System.out.println(byCity);`);
+add('group','E','Split by salary over 90k',
+ `Split employee names into two groups: salary above 90000 (<code>true</code>) and not (<code>false</code>).`,
+ `{false=[Meena, John, Priya, Divya], true=[Asha, Ravi, Karan, Arjun]}`,
+ `<code>partitioningBy(predicate, mapping(Employee::name, toList()))</code>. A partition always has both keys, even if one list is empty.`,
+R`Map<Boolean, List<String>> parts = emps.stream()
+        .collect(Collectors.partitioningBy(
+                e -> e.salary() > 90_000,
+                Collectors.mapping(Employee::name, Collectors.toList())));
+System.out.println(parts);`);
+add('group','M','Keep empty groups with filtering()',
+ `Per department, names of employees earning <b>more than 80000</b>. A department with nobody matching must still appear with an empty list.`,
+ `{Engineering=[Asha, Ravi, Karan], Finance=[Arjun], HR=[], Sales=[Priya]}`,
+ `If you <code>filter</code> before grouping, HR disappears. Use the downstream <code>Collectors.filtering</code> (Java 9) instead.`,
+R`Map<String, List<String>> rich = emps.stream()
+        .collect(Collectors.groupingBy(Employee::dept, TreeMap::new,
+                Collectors.filtering(e -> e.salary() > 80_000,
+                        Collectors.mapping(Employee::name, Collectors.toList()))));
+System.out.println(rich);`);
+
+/* --- flatMap --- */
+add('flat','E','Flatten a list of lists',
+ `Given <code>List&lt;List&lt;Integer&gt;&gt; nested = List.of(List.of(1, 2), List.of(3, 4), List.of(5));</code>, produce one flat list.`,
+ `[1, 2, 3, 4, 5]`,
+ `<code>flatMap(List::stream)</code>.`,
+R`List<List<Integer>> nested = List.of(List.of(1, 2), List.of(3, 4), List.of(5));
+List<Integer> flat = nested.stream()
+        .flatMap(List::stream)
+        .toList();
+System.out.println(flat);`);
+add('flat','M','Distinct words in a sentence',
+ `How many <b>different</b> words are in <code>sentence</code>?`,
+ `9`,
+ `<code>Arrays.stream(sentence.split(" "))</code>, then <code>distinct().count()</code>.`,
+R`long distinct = Arrays.stream(sentence.split(" "))
+        .distinct()
+        .count();
+System.out.println(distinct);`);
+add('flat','M','Character frequency',
+ `Count each character in <code>"programming"</code>, keeping the order in which characters first appear.`,
+ `{p=1, r=2, o=1, g=2, a=1, m=2, i=1, n=1}`,
+ `<code>"programming".chars()</code> gives an <code>IntStream</code>; turn it back into characters with <code>mapToObj(c -&gt; (char) c)</code>, then group with <code>LinkedHashMap::new</code>.`,
+R`Map<Character, Long> freq = "programming".chars()
+        .mapToObj(c -> (char) c)
+        .collect(Collectors.groupingBy(Function.identity(), LinkedHashMap::new, Collectors.counting()));
+System.out.println(freq);`);
+add('flat','M','All distinct letters, sorted',
+ `Take every letter of every word in <code>words</code>, remove duplicates, sort, and join into one string.`,
+ `abcdefghiklnprtwy`,
+ `<code>flatMap(w -&gt; w.chars().mapToObj(c -&gt; (char) c))</code>, then <code>distinct</code>, <code>sorted</code>, <code>map(String::valueOf)</code>, <code>joining()</code>.`,
+R`String letters = words.stream()
+        .flatMap(w -> w.chars().mapToObj(c -> (char) c))
+        .distinct()
+        .sorted()
+        .map(String::valueOf)
+        .collect(Collectors.joining());
+System.out.println(letters);`);
+add('flat','H','All pairs from two lists',
+ `Combine every number in <code>List.of(1, 2, 3)</code> with every letter in <code>List.of("a", "b")</code>.`,
+ `[1a, 1b, 2a, 2b, 3a, 3b]`,
+ `For each number, map the letter list to strings, and <code>flatMap</code> those small streams together.`,
+R`List<Integer> ns = List.of(1, 2, 3);
+List<String> ls = List.of("a", "b");
+List<String> pairs = ns.stream()
+        .flatMap(n -> ls.stream().map(l -> n + l))
+        .toList();
+System.out.println(pairs);`);
+
+/* --- Primitive streams --- */
+add('prim','E','Sum of squares 1..10',
+ `Compute 1² + 2² + … + 10².`,
+ `385`,
+ `<code>IntStream.rangeClosed(1, 10).map(i -&gt; i * i).sum()</code>.`,
+R`int sum = IntStream.rangeClosed(1, 10).map(i -> i * i).sum();
+System.out.println(sum);`);
+add('prim','E','Total salary with mapToDouble',
+ `Total of all salaries using a <code>DoubleStream</code>.`,
+ `734000.0`,
+ `<code>mapToDouble(Employee::salary).sum()</code>.`,
+R`double total = emps.stream().mapToDouble(Employee::salary).sum();
+System.out.println(total);`);
+add('prim','E','Average of nums',
+ `Average of <code>nums</code> as a plain <code>double</code>.`,
+ `5.6`,
+ `<code>mapToInt(Integer::intValue).average()</code> returns an <code>OptionalDouble</code>.`,
+R`double avg = nums.stream().mapToInt(Integer::intValue).average().orElse(0);
+System.out.println(avg);`);
+add('prim','E','IntStream back to List<Integer>',
+ `Turn <code>IntStream.rangeClosed(1, 5)</code> into a <code>List&lt;Integer&gt;</code>.`,
+ `[1, 2, 3, 4, 5]`,
+ `<code>IntStream</code> has no <code>toList()</code>; call <code>boxed()</code> first.`,
+R`List<Integer> list = IntStream.rangeClosed(1, 5).boxed().toList();
+System.out.println(list);`);
+add('prim','M','Primes up to 30',
+ `List all prime numbers from 2 to 30 using streams only (no loops).`,
+ `[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]`,
+ `A number n is prime if <code>IntStream.rangeClosed(2, (int) Math.sqrt(n)).noneMatch(d -&gt; n % d == 0)</code>.`,
+R`List<Integer> primes = IntStream.rangeClosed(2, 30)
+        .filter(n -> IntStream.rangeClosed(2, (int) Math.sqrt(n)).noneMatch(d -> n % d == 0))
+        .boxed()
+        .toList();
+System.out.println(primes);`);
+add('prim','M','First 10 Fibonacci numbers',
+ `Generate the first 10 Fibonacci numbers starting 0, 1 with <code>Stream.iterate</code>.`,
+ `[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]`,
+ `Iterate over pairs: start with <code>new int[]{0, 1}</code>, next is <code>new int[]{f[1], f[0] + f[1]}</code>, then <code>map(f -&gt; f[0])</code>.`,
+R`List<Integer> fib = Stream.iterate(new int[]{0, 1}, f -> new int[]{f[1], f[0] + f[1]})
+        .limit(10)
+        .map(f -> f[0])
+        .toList();
+System.out.println(fib);`);
+
+/* --- Optional --- */
+add('opt','E','Salary of someone who might not exist',
+ `Find the salary of an employee named "Zara". If there is no such employee, use 0.`,
+ `0.0`,
+ `<code>filter</code> → <code>findFirst</code> → <code>map(Employee::salary)</code> → <code>orElse(0.0)</code>.`,
+R`double salary = emps.stream()
+        .filter(e -> e.name().equals("Zara"))
+        .findFirst()
+        .map(Employee::salary)
+        .orElse(0.0);
+System.out.println(salary);`);
+add('opt','M','Chain through Optional',
+ `Find the first Finance employee and print their city in upper case, or <code>"UNKNOWN"</code>.`,
+ `MUMBAI`,
+ `Chain two <code>map</code> calls on the <code>Optional</code>.`,
+R`String city = emps.stream()
+        .filter(e -> e.dept().equals("Finance"))
+        .findFirst()
+        .map(Employee::city)
+        .map(String::toUpperCase)
+        .orElse("UNKNOWN");
+System.out.println(city);`);
+add('opt','M','Fail with a clear message',
+ `Look for an employee older than 50. If none exists, throw <code>IllegalArgumentException("No employee over 50")</code>. Catch it and print the message.`,
+ `No employee over 50`,
+ `<code>orElseThrow(() -&gt; new IllegalArgumentException(...))</code>.`,
+R`try {
+    Employee e = emps.stream()
+            .filter(x -> x.age() > 50)
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("No employee over 50"));
+    System.out.println(e);
+} catch (IllegalArgumentException ex) {
+    System.out.println(ex.getMessage());
+}`);
+add('opt','M','orElse vs orElseGet (predict the output)',
+ `Without running it first, write down what this prints. Then run it and explain why.
+<pre class="code">Supplier&lt;String&gt; fallback = () -&gt; { System.out.println("fallback called"); return "x"; };
+String a = Optional.of("value").orElse(fallback.get());
+String b = Optional.of("value").orElseGet(fallback);
+System.out.println(a + " " + b);</pre>`,
+ `fallback called
+value value`,
+ `The argument of <code>orElse</code> is evaluated <i>before</i> the call, always. <code>orElseGet</code> only calls the supplier when the Optional is empty.`,
+R`// orElse(x): x is computed first, even though the Optional has a value -> prints "fallback called".
+// orElseGet(supplier): supplier is only called when the Optional is empty -> never called here.
+// Use orElseGet when the fallback is expensive (DB call, object creation...).
+Supplier<String> fallback = () -> { System.out.println("fallback called"); return "x"; };
+String a = Optional.of("value").orElse(fallback.get());
+String b = Optional.of("value").orElseGet(fallback);
+System.out.println(a + " " + b);`);
+
+/* --- Interview classics --- */
+add('classic','M','First non-repeating character',
+ `Find the first character that appears only once in <code>"swiss"</code>.`,
+ `w`,
+ `Count with <code>groupingBy(identity, LinkedHashMap::new, counting())</code> so order is kept, then find the first entry whose count is 1.`,
+R`String s = "swiss";
+Character first = s.chars()
+        .mapToObj(c -> (char) c)
+        .collect(Collectors.groupingBy(Function.identity(), LinkedHashMap::new, Collectors.counting()))
+        .entrySet().stream()
+        .filter(e -> e.getValue() == 1)
+        .map(Map.Entry::getKey)
+        .findFirst()
+        .orElse(null);
+System.out.println(first);`);
+add('classic','M','First repeated character',
+ `Find the first character that repeats in <code>"programming"</code> (the first one whose second occurrence you hit while reading left to right).`,
+ `r`,
+ `<code>Set.add</code> returns <code>false</code> when the element is already there. (This uses a stateful lambda, fine for a sequential stream.)`,
+R`String s = "programming";
+Set<Character> seen = new HashSet<>();
+Character firstRepeat = s.chars()
+        .mapToObj(c -> (char) c)
+        .filter(c -> !seen.add(c))
+        .findFirst()
+        .orElse(null);
+System.out.println(firstRepeat);`);
+add('classic','M','Find duplicate numbers',
+ `Return the numbers in <code>nums</code> that appear more than once, in the order their repeat is found.`,
+ `[8, 3]`,
+ `Same <code>Set.add</code> trick. A pure alternative: group by identity with <code>counting()</code> and keep entries with count &gt; 1.`,
+R`Set<Integer> seen = new HashSet<>();
+List<Integer> dups = nums.stream()
+        .filter(n -> !seen.add(n))
+        .distinct()
+        .toList();
+System.out.println(dups);`);
+add('classic','E','Reverse each word',
+ `Reverse each word of <code>"hello stream world"</code> but keep the words in place.`,
+ `olleh maerts dlrow`,
+ `<code>new StringBuilder(w).reverse().toString()</code> and <code>joining(" ")</code>.`,
+R`String out = Arrays.stream("hello stream world".split(" "))
+        .map(w -> new StringBuilder(w).reverse().toString())
+        .collect(Collectors.joining(" "));
+System.out.println(out);`);
+add('classic','E','Palindromes only',
+ `From <code>List.of("madam", "java", "level", "stream", "noon")</code>, keep the palindromes.`,
+ `[madam, level, noon]`,
+ `A word is a palindrome if it equals its reverse.`,
+R`List<String> list = List.of("madam", "java", "level", "stream", "noon");
+List<String> pals = list.stream()
+        .filter(w -> w.equals(new StringBuilder(w).reverse().toString()))
+        .toList();
+System.out.println(pals);`);
+add('classic','H','Group anagrams',
+ `Group <code>List.of("eat", "tea", "tan", "ate", "nat", "bat")</code> so anagrams sit together. Use each word's sorted letters as the key, and sort keys.`,
+ `{abt=[bat], aet=[eat, tea, ate], ant=[tan, nat]}`,
+ `Key: <code>w.chars().sorted().collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString()</code>, or sort a <code>char[]</code>.`,
+R`List<String> list = List.of("eat", "tea", "tan", "ate", "nat", "bat");
+Map<String, List<String>> groups = list.stream()
+        .collect(Collectors.groupingBy(w -> {
+            char[] cs = w.toCharArray();
+            Arrays.sort(cs);
+            return new String(cs);
+        }, TreeMap::new, Collectors.toList()));
+System.out.println(groups);`);
+add('classic','E','Sum of digits',
+ `Sum the digits of <code>12345</code>.`,
+ `15`,
+ `<code>String.valueOf(n).chars().map(Character::getNumericValue).sum()</code>, or <code>map(c -&gt; c - '0')</code>.`,
+R`int n = 12345;
+int sum = String.valueOf(n).chars().map(c -> c - '0').sum();
+System.out.println(sum);`);
+add('classic','E','Merge two lists without duplicates',
+ `Merge <code>List.of(1, 3, 5, 7)</code> and <code>List.of(2, 3, 5, 8)</code>, remove duplicates, sort.`,
+ `[1, 2, 3, 5, 7, 8]`,
+ `<code>Stream.concat(a.stream(), b.stream())</code>.`,
+R`List<Integer> a = List.of(1, 3, 5, 7), b = List.of(2, 3, 5, 8);
+List<Integer> merged = Stream.concat(a.stream(), b.stream())
+        .distinct()
+        .sorted()
+        .toList();
+System.out.println(merged);`);
+add('classic','M','Kth largest number',
+ `Find the 3rd largest <b>distinct</b> number in <code>nums</code>.`,
+ `8`,
+ `<code>distinct</code>, sort descending, <code>skip(k - 1)</code>, <code>findFirst</code>.`,
+R`int k = 3;
+int kth = nums.stream()
+        .distinct()
+        .sorted(Comparator.reverseOrder())
+        .skip(k - 1)
+        .findFirst()
+        .orElseThrow();
+System.out.println(kth);`);
+add('classic','E','Youngest employee',
+ `Name of the youngest employee.`,
+ `Divya`,
+ `<code>min(Comparator.comparingInt(Employee::age))</code>.`,
+R`String youngest = emps.stream()
+        .min(Comparator.comparingInt(Employee::age))
+        .map(Employee::name)
+        .orElseThrow();
+System.out.println(youngest);`);
+add('classic','M','Count vowels',
+ `Count the vowels (a, e, i, o, u) in <code>sentence</code>.`,
+ `13`,
+ `<code>sentence.chars().filter(c -&gt; "aeiou".indexOf(c) &gt;= 0).count()</code>.`,
+R`long vowels = sentence.chars()
+        .filter(c -> "aeiou".indexOf(c) >= 0)
+        .count();
+System.out.println(vowels);`);
+add('classic','E','Capitalise each word',
+ `Turn <code>"java stream api practice"</code> into <code>"Java Stream Api Practice"</code>.`,
+ `Java Stream Api Practice`,
+ `<code>Character.toUpperCase(w.charAt(0)) + w.substring(1)</code>.`,
+R`String out = Arrays.stream("java stream api practice".split(" "))
+        .map(w -> Character.toUpperCase(w.charAt(0)) + w.substring(1))
+        .collect(Collectors.joining(" "));
+System.out.println(out);`);
+add('classic','H','Most frequent word',
+ `Which word appears most often in <code>sentence</code>, and how many times? Print <code>word=count</code>.`,
+ `the=3`,
+ `Group with <code>counting()</code>, then stream the <code>entrySet()</code> and take <code>max(Map.Entry.comparingByValue())</code>.`,
+R`Map.Entry<String, Long> top = Arrays.stream(sentence.split(" "))
+        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+        .entrySet().stream()
+        .max(Map.Entry.comparingByValue())
+        .orElseThrow();
+System.out.println(top);`);
+
+/* --- Advanced & gotchas --- */
+add('adv','M','takeWhile and dropWhile',
+ `With <code>List.of(1, 2, 3, 10, 4, 5)</code>: take elements while they are less than 5, and separately drop elements while they are less than 5. Print both lists on one line.`,
+ `[1, 2, 3] [10, 4, 5]`,
+ `Unlike <code>filter</code>, these stop (or start) at the <i>first</i> element that fails, so 4 is not in the first list.`,
+R`List<Integer> list = List.of(1, 2, 3, 10, 4, 5);
+List<Integer> taken   = list.stream().takeWhile(n -> n < 5).toList();
+List<Integer> dropped = list.stream().dropWhile(n -> n < 5).toList();
+System.out.println(taken + " " + dropped);`);
+add('adv','M','Three-argument iterate',
+ `Use <code>Stream.iterate(seed, hasNext, next)</code> (Java 9) to list powers of 2 below 100.`,
+ `[1, 2, 4, 8, 16, 32, 64]`,
+ `Like a for-loop: <code>Stream.iterate(1, n -&gt; n &lt; 100, n -&gt; n * 2)</code>.`,
+R`List<Integer> powers = Stream.iterate(1, n -> n < 100, n -> n * 2).toList();
+System.out.println(powers);`);
+add('adv','M','Min and max in one pass with teeing',
+ `Use <code>Collectors.teeing</code> (Java 12) to get the lowest and highest salary in a single <code>collect</code>.`,
+ `min=58000.0, max=150000.0`,
+ `<code>teeing(collector1, collector2, (r1, r2) -&gt; ...)</code> sends every element to both collectors, then merges their results.`,
+R`String range = emps.stream()
+        .map(Employee::salary)
+        .collect(Collectors.teeing(
+                Collectors.minBy(Comparator.<Double>naturalOrder()),
+                Collectors.maxBy(Comparator.<Double>naturalOrder()),
+                (mn, mx) -> "min=" + mn.get() + ", max=" + mx.get()));
+System.out.println(range);`);
+add('adv','M','Lazy evaluation (predict the output)',
+ `What does this print? Write your guess first.
+<pre class="code">Stream.of("a", "b", "c")
+      .peek(s -&gt; System.out.println("peek " + s))
+      .filter(s -&gt; !s.equals("b"));</pre>`,
+ `(nothing is printed)`,
+ `Look for the terminal operation.`,
+R`// Nothing prints. There is no terminal operation, so the pipeline is only *described*, never run.
+// Add .toList() at the end and you will see peek a, peek b, peek c.
+Stream.of("a", "b", "c")
+      .peek(s -> System.out.println("peek " + s))
+      .filter(s -> !s.equals("b"));`);
+add('adv','H','Order of execution (predict the output)',
+ `What does this print?
+<pre class="code">Stream.of("a", "b", "c")
+      .peek(s -&gt; System.out.println("peek " + s))
+      .map(s -&gt; { System.out.println("map " + s); return s.toUpperCase(); })
+      .findFirst();</pre>`,
+ `peek a
+map a`,
+ `Streams push one element through the whole pipeline before starting on the next one. And <code>findFirst</code> stops early.`,
+R`// Elements go one at a time through ALL stages ("vertical"), not stage by stage.
+// findFirst short-circuits after the first element, so "b" and "c" are never touched.
+Stream.of("a", "b", "c")
+      .peek(s -> System.out.println("peek " + s))
+      .map(s -> { System.out.println("map " + s); return s.toUpperCase(); })
+      .findFirst();`);
+add('adv','M','Reusing a stream',
+ `What happens here, and how do you fix it?
+<pre class="code">Stream&lt;String&gt; s = words.stream();
+System.out.println(s.count());
+System.out.println(s.count());</pre>`,
+ `9
+IllegalStateException: stream has already been operated upon or closed`,
+ `A stream can be consumed only once. If you need it again, keep a <code>Supplier&lt;Stream&lt;T&gt;&gt;</code> or call <code>words.stream()</code> again.`,
+R`Supplier<Stream<String>> s = words::stream;   // fix: make a fresh stream each time
+System.out.println(s.get().count());
+System.out.println(s.get().count());`);
+add('adv','H','Side effects in a parallel stream',
+ `Run this a few times. What goes wrong, and how do you fix it?
+<pre class="code">List&lt;Integer&gt; out = new ArrayList&lt;&gt;();
+IntStream.range(0, 10_000).parallel().forEach(out::add);
+System.out.println(out.size());</pre>`,
+ `usually less than 10000, sometimes ArrayIndexOutOfBoundsException
+(fixed version prints 10000)`,
+ `<code>ArrayList</code> is not thread-safe, and many threads are adding to it at once. Let the stream build the list for you.`,
+R`// Many threads call ArrayList.add at the same time -> lost writes or an exception.
+// Fix: don't mutate shared state from a stream; let a collector build the result.
+List<Integer> out = IntStream.range(0, 10_000).parallel().boxed().toList();
+System.out.println(out.size());`);
+add('adv','H','Write your own collector',
+ `Write a custom <code>Collector</code> with <code>Collector.of(...)</code> that joins strings with <code>" | "</code>. Use it on the distinct words.`,
+ `apple | banana | cherry | date | fig | grape | kiwi`,
+ `<code>Collector.of(supplier, accumulator, combiner, finisher)</code>. A <code>StringJoiner</code> has everything you need: <code>add</code>, <code>merge</code>, <code>toString</code>.`,
+R`Collector<String, StringJoiner, String> pipeJoin = Collector.of(
+        () -> new StringJoiner(" | "),   // supplier: new empty container
+        StringJoiner::add,               // accumulator: add one element
+        StringJoiner::merge,             // combiner: merge two containers (parallel)
+        StringJoiner::toString);         // finisher: container -> final result
+String s = words.stream().distinct().collect(pipeJoin);
+System.out.println(s);`);
+
+/* --------------------------------------------------------------- storage */
+const KEY = 'javaStreamsPractice.v1';
+let storageOK = true;
+function blank(){ return {v:1, progress:{}, custom:[], deleted:{}, last:null, theme:null, lastBackup:0, playgroundAt:0}; }
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const s = JSON.parse(raw); if(s && s.v === 1) return Object.assign(blank(), s); }
+    localStorage.setItem(KEY + '.probe', '1'); localStorage.removeItem(KEY + '.probe');
+  }catch(e){ storageOK = false; }
+  return blank();
+}
+let state = load();
+let saveTimer = null;
+function saveNow(){ saveLocal(); scheduleSync(); }
+function saveLocal(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; }
+  catch(e){ storageOK = false; }
+  document.getElementById('storageBanner').hidden = storageOK;
+  const el = document.getElementById('saved');
+  if(el) el.textContent = storageOK ? 'Saved ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : 'Not saved: storage blocked';
+}
+function scheduleSave(){ clearTimeout(saveTimer); const el = document.getElementById('saved'); if(el) el.textContent = 'Saving…'; saveTimer = setTimeout(saveNow, 350); }
+window.addEventListener('beforeunload', () => { if(saveTimer){ clearTimeout(saveTimer); saveNow(); } });
+
+function prog(id){ return Object.assign({code:'', notes:'', status:'todo', updated:0, solvedAt:0, peeked:false}, state.progress[id] || {}); }
+function setProg(id, patch, quiet){
+  const p = Object.assign(prog(id), patch, {updated: Date.now()});
+  state.progress[id] = p;
+  scheduleSave();
+  if(!quiet){ renderSidebar(); renderHeader(); }
+  return p;
+}
+
+/* --------------------------------------------------------------- helpers */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const escA = s => esc(s).replace(/"/g,'&quot;');
+const para = s => esc(s).split(/\n{2,}/).map(x => '<p>' + x.replace(/\n/g,'<br>') + '</p>').join('');
+const LV = {E:'Easy', M:'Medium', H:'Hard'};
+const KW = /(\/\/.*$)|("(?:[^"\\\n]|\\.)*")|('(?:[^'\\\n]|\\.)*')|\b(abstract|boolean|break|byte|case|catch|char|class|continue|default|do|double|else|enum|extends|final|finally|float|for|if|implements|import|instanceof|int|interface|long|new|null|package|private|protected|public|record|return|short|static|super|switch|this|throw|throws|try|var|void|while|true|false)\b|\b(\d[\d_]*(?:\.\d+)?[LlDdFf]?)\b/gm;
+function hl(src){
+  return esc(src).replace(KW, (m, c, s, ch, k, n) =>
+    c ? '<span class="c">'+c+'</span>' : (s||ch) ? '<span class="s">'+(s||ch)+'</span>' :
+    k ? '<span class="k">'+k+'</span>' : '<span class="n">'+n+'</span>');
+}
+const fmtDate = t => t ? new Date(t).toLocaleString([], {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '';
+const today = () => new Date().toDateString();
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400); }
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){ const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast('Copied to clipboard');
+}
+
+function all(){ return Q.concat(state.custom.map(c => Object.assign({custom:true}, c))); }
+function ordered(){ const a = all(); return TOPICS.flatMap(t => a.filter(q => q.t === t.id)); }
+function byId(id){ return all().find(q => q.id === id); }
+function topic(id){ return TOPICS.find(t => t.id === id); }
+function counts(list){
+  const c = {total:list.length, solved:0, attempted:0, todo:0};
+  list.forEach(q => c[prog(q.id).status]++);
+  return c;
+}
+function practiceFile(q, code){
+  const ind = (s, n) => s.split('\n').map(l => l ? ' '.repeat(n) + l : l).join('\n');
+  const [rec, ...rest] = DATA.split('\n\n');
+  return `import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+
+// Run with:  java Practice.java   (Java 16 or newer)
+public class Practice {
+    ${rec}
+
+    public static void main(String[] args) {
+${ind(rest.join('\n\n'), 8)}
+
+        // ===== ${q.title} =====
+${ind(code.trim() || '// your solution here', 8)}
+    }
+}
+`;
+}
+
+/* ------------------------------------------------------------------ sync */
+// Progress is mirrored to one file in a secret GitHub Gist, so every device sees the same journal.
+const SYNC_KEY = KEY + '.sync';
+const GIST_FILE = 'java-streams-practice.json';
+const GIST_DESC = 'Java Streams practice: my progress (synced by the practice page)';
+let sync = (() => { try{ return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; }catch(e){ return {}; } })();
+const syncState = {busy:false, again:false, error:'', at:0};
+let syncTimer = null;
+const syncOn = () => !!(sync.token && sync.gistId);
+function saveSyncCfg(){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); }catch(e){} }
+function scheduleSync(ms = 3000){ if(!syncOn()) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, ms); paintSync(); }
+
+function syncPayload(){
+  return JSON.stringify({v:1, progress:state.progress, custom:state.custom, deleted:state.deleted || {},
+    playground:state.playground ?? null, playgroundAt:state.playgroundAt || 0}, null, 1);
+}
+// Newer edit wins per question; deletions of my own questions are remembered so they don't come back.
+function mergeIn(d){
+  if(!d) return 0;
+  let changed = 0;
+  state.deleted = state.deleted || {};
+  for(const [id, t] of Object.entries(d.deleted || {})) if(!state.deleted[id]){ state.deleted[id] = t; changed++; }
+  for(const [id, p] of Object.entries(d.progress || {})){
+    if(state.deleted[id]) continue;
+    const cur = state.progress[id];
+    if(!cur || (p.updated || 0) > (cur.updated || 0)){ state.progress[id] = p; changed++; }
+  }
+  const ver = c => c.edited || c.created || 0;
+  for(const c of (d.custom || [])){
+    if(state.deleted[c.id]) continue;
+    const i = state.custom.findIndex(x => x.id === c.id);
+    if(i < 0){ state.custom.push(c); changed++; }
+    else if(ver(c) > ver(state.custom[i])){ state.custom[i] = c; changed++; }
+  }
+  if((d.playgroundAt || 0) > (state.playgroundAt || 0)){ state.playground = d.playground; state.playgroundAt = d.playgroundAt; changed++; }
+  for(const id of Object.keys(state.deleted)){ state.custom = state.custom.filter(c => c.id !== id); delete state.progress[id]; }
+  return changed;
+}
+
+async function gh(path, opts = {}){
+  const headers = {Accept:'application/vnd.github+json', Authorization:'Bearer ' + sync.token};
+  if(opts.body) headers['Content-Type'] = 'application/json';
+  const r = await fetch('https://api.github.com' + path, Object.assign({cache:'no-store'}, opts, {headers}));
+  if(!r.ok){
+    let m = ''; try{ m = (await r.json()).message || ''; }catch(e){}
+    throw new Error(r.status === 401 ? 'GitHub rejected the token (401). It may have expired; make a new one.' :
+                    r.status === 404 ? 'Gist not found (404). Check the gist ID, or that the token has the gist scope.' : r.status + ' ' + m);
+  }
+  return r.status === 204 ? null : r.json();
+}
+async function readGist(){
+  const g = await gh('/gists/' + sync.gistId);
+  const f = g.files && g.files[GIST_FILE];
+  if(!f) return {data:null, raw:''};
+  const raw = f.truncated ? await (await fetch(f.raw_url, {cache:'no-store'})).text() : f.content;
+  return {data: raw ? JSON.parse(raw) : null, raw};
+}
+async function syncNow(opts = {}){
+  if(!syncOn()) return;
+  if(syncState.busy){ syncState.again = true; return; }
+  clearTimeout(syncTimer); syncTimer = null;
+  syncState.busy = true; paintSync();
+  try{
+    const {data, raw} = await readGist();
+    if(mergeIn(data)){ saveLocal(); onRemoteChange(opts.initial); }
+    const local = syncPayload();
+    if(local !== raw) await gh('/gists/' + sync.gistId, {method:'PATCH', body: JSON.stringify({files:{[GIST_FILE]:{content: local}}})});
+    syncState.error = ''; syncState.at = Date.now();
+  }catch(e){ syncState.error = e.message; }
+  finally{
+    syncState.busy = false; paintSync();
+    if(syncState.again){ syncState.again = false; scheduleSync(500); }
+    if(location.hash === '#sync') renderSync();
+  }
+}
+function onRemoteChange(initial){
+  const ae = document.activeElement, typing = ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT');
+  if(initial || !typing) route(true); else { renderSidebar(); renderHeader(); }
+  if(!initial) toast('Updated with changes from another device');
+}
+function paintSync(){
+  const b = document.getElementById('syncBadge'); if(!b) return;
+  if(!syncOn()){ b.className = 'tag down'; b.textContent = '○ Sync off'; b.title = 'Progress is only on this device. Click to set up sync.'; return; }
+  if(syncState.busy || syncTimer){ b.className = 'tag'; b.textContent = '⟳ Syncing'; return; }
+  if(syncState.error){ b.className = 'tag down'; b.textContent = '⚠ Sync error'; b.title = syncState.error; return; }
+  b.className = 'tag up';
+  b.textContent = '✓ Synced' + (syncState.at ? ' ' + new Date(syncState.at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '');
+  b.title = 'Saved to your secret gist. Click for details.';
+}
+async function connectSync(token, gistId){
+  sync = {token: token.trim()};
+  const user = await gh('/user');
+  sync.login = user.login;
+  if(gistId.trim()) sync.gistId = gistId.trim().replace(/\/+$/, '').split('/').pop();
+  else{
+    let found = null;
+    for(let page = 1; page <= 5 && !found; page++){
+      const list = await gh('/gists?per_page=100&page=' + page);
+      if(!list.length) break;
+      found = list.find(g => g.files && g.files[GIST_FILE]);
+    }
+    if(found) sync.gistId = found.id;
+    else sync.gistId = (await gh('/gists', {method:'POST', body: JSON.stringify({description:GIST_DESC, public:false, files:{[GIST_FILE]:{content: syncPayload()}}})})).id;
+  }
+  await gh('/gists/' + sync.gistId);   // confirm it is readable before saving the settings
+  saveSyncCfg();
+  await syncNow({initial:true});
+}
+document.addEventListener('visibilitychange', () => { if(syncOn()) syncNow(); });
+
+/* ---------------------------------------------------------------- runner */
+// Served by Runner.java itself -> same origin. Anywhere else (GitHub Pages) -> the runner on this computer.
+const SERVED_BY_RUNNER = location.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port === '8765';
+const RUN_BASE = SERVED_BY_RUNNER ? '' : 'http://localhost:8765';
+const CAN_RUN = location.protocol !== 'file:';
+const SEEN_KEY = KEY + '.runnerSeen';
+let runnerUp = null, javaVersion = '';
+function runnerSeen(){ try{ return localStorage.getItem(SEEN_KEY) === '1'; }catch(e){ return false; } }
+async function pingRunner(){
+  if(CAN_RUN){
+    try{
+      const r = await fetch(RUN_BASE + '/ping', {cache:'no-store'});
+      runnerUp = r.ok; javaVersion = r.headers.get('X-Java-Version') || '';
+      if(runnerUp) try{ localStorage.setItem(SEEN_KEY, '1'); }catch(e){}
+    }catch(e){ runnerUp = false; }
+  } else runnerUp = false;
+  const b = $('#runnerBadge');
+  b.className = 'tag ' + (runnerUp ? 'up' : 'down');
+  b.textContent = runnerUp ? '● Java ' + javaVersion + ' ready' : '● Run off';
+  b.title = runnerUp ? 'Local runner connected. Code runs on this computer.' : 'Start Runner.java on this computer to run code. Click for steps.';
+}
+const START_HELP = `<div class="help">
+  ${CAN_RUN ? `Code runs on your own computer through <code>Runner.java</code>. Start it in a terminal, then click <b>▶ Run</b> again:` : `This page was opened as a file. Start the runner and open <a href="http://localhost:8765">http://localhost:8765</a> instead:`}
+  <pre class="code" style="margin:8px 0">cd ~/Desktop/java-streams-practice
+java Runner.java</pre>
+  ${SERVED_BY_RUNNER || !CAN_RUN ? '' : `<span class="crumbs">If the browser asks to let this site access devices on your local network, allow it. That is how the page reaches the runner. On a phone or another computer without the runner, you can still write and save; run it later on your laptop.</span>`}
+</div>`;
+const norm = s => String(s ?? '').replace(/\r/g, '').split('\n').map(l => l.trimEnd()).join('\n').trim();
+
+async function runJava(q, code){
+  const src = practiceFile(q, code);
+  const off = src.split('\n').findIndex(l => l.trim().startsWith('// ===== ')) + 1;
+  const r = await fetch(RUN_BASE + '/run', {method:'POST', headers:{'X-Practice-Runner':'1', 'Content-Type':'text/plain; charset=utf-8'}, body: src});
+  if(!r.ok) throw new Error('runner answered ' + r.status);
+  let out = await r.text();
+  // Point errors at the line in *your* editor, not the generated file.
+  out = out.replace(/Practice\.java:(\d+)/g, (m, n) => +n > off ? 'your line ' + (n - off) : m);
+  return {out, exit: +r.headers.get('X-Exit-Code'), timedOut: r.headers.get('X-Timed-Out') === 'true',
+          ms: +r.headers.get('X-Time-Ms'), truncated: r.headers.get('X-Truncated') === 'true'};
+}
+
+function classify(res, exp){
+  if(res.timedOut) return {cls:'bad', text:'Stopped after 10 seconds. Infinite stream without limit()?'};
+  if(res.exit !== 0 && /error: compilation failed/.test(res.out)) return {cls:'bad', text:'Compile error'};
+  if(res.exit !== 0) return {cls:'bad', text:'Exception (exit code ' + res.exit + ')'};
+  if(exp && norm(exp)){
+    return norm(res.out) === norm(exp) ? {cls:'ok', text:'✓ Output matches the expected output', match:true}
+                                       : {cls:'warn', text:'Ran, but the output is different from the expected output', match:false};
+  }
+  return {cls:'info', text:'Ran successfully'};
+}
+
+function paintRun(box, res, exp, when){
+  const c = classify(res, exp);
+  const outPre = `<pre>${esc(res.out) || '<span style="color:var(--muted)">(no output)</span>'}${res.truncated ? '\n… output cut off at 64 KB' : ''}</pre>`;
+  box.hidden = false;
+  box.innerHTML = `<div class="runhead ${c.cls}">${esc(c.text)}<span class="ms">${when ? 'last run ' + fmtDate(when) : res.ms ? res.ms + ' ms' : ''}</span></div>` +
+    (c.match === false ? `<div class="cmp"><div><div class="sub">Your output</div>${outPre}</div><div><div class="sub">Expected</div><pre>${esc(exp)}</pre></div></div>` : outPre);
+  return c;
+}
+
+/* ---------------------------------------------------------------- render */
+const side = $('#side'), main = $('#main');
+let sideSearch = '', sideStatus = 'all', currentId = null;
+const openTopics = new Set();
+
+function renderHeader(){
+  const c = counts(all());
+  const pct = c.total ? Math.round(c.solved / c.total * 100) : 0;
+  $('#pbarFill').style.width = pct + '%';
+  $('#ptext').textContent = `${c.solved} / ${c.total} solved · ${pct}%`;
+}
+
+function renderSidebar(){
+  const a = all();
+  const term = sideSearch.trim().toLowerCase();
+  let html = `<div class="filters">
+    <input id="sideSearch" type="search" placeholder="Search questions" value="${escA(sideSearch)}">
+    <select id="sideStatus" aria-label="Filter by status">
+      ${['all','todo','attempted','solved'].map(s => `<option value="${s}" ${s===sideStatus?'selected':''}>${s==='all'?'All':s==='todo'?'To do':s[0].toUpperCase()+s.slice(1)}</option>`).join('')}
+    </select></div>`;
+  for(const t of TOPICS){
+    const qs = a.filter(q => q.t === t.id);
+    if(t.id === 'mine' && !qs.length) continue;
+    const shown = qs.filter(q => (sideStatus === 'all' || prog(q.id).status === sideStatus) &&
+      (!term || (q.title + ' ' + q.q).toLowerCase().includes(term)));
+    if((term || sideStatus !== 'all') && !shown.length) continue;
+    const c = counts(qs);
+    const isOpen = term || sideStatus !== 'all' || openTopics.has(t.id) || (currentId && byId(currentId)?.t === t.id);
+    html += `<details data-t="${t.id}" ${isOpen ? 'open' : ''}><summary><span>${esc(t.name)}</span><span class="cnt">${c.solved}/${c.total}</span></summary><ul>` +
+      shown.map(q => `<li><a href="#q/${q.id}" class="${q.id===currentId?'active':''}"><span class="dot ${prog(q.id).status}"></span><span class="t">${esc(q.title)}</span><span class="lv ${q.l}">${q.l}</span></a></li>`).join('') +
+      `</ul></details>`;
+  }
+  side.innerHTML = html;
+  const si = $('#sideSearch');
+  si.addEventListener('input', e => { sideSearch = e.target.value; renderSidebar(); const n = $('#sideSearch'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); });
+  $('#sideStatus').addEventListener('change', e => { sideStatus = e.target.value; renderSidebar(); });
+  side.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { d.open ? openTopics.add(d.dataset.t) : openTopics.delete(d.dataset.t); }));
+}
+
+function renderHome(){
+  currentId = null;
+  const a = all(), c = counts(a);
+  const solvedToday = a.filter(q => { const p = prog(q.id); return p.status === 'solved' && p.solvedAt && new Date(p.solvedAt).toDateString() === today(); }).length;
+  const cont = (state.last && byId(state.last)) || ordered().find(q => prog(q.id).status !== 'solved');
+  const backup = state.lastBackup ? fmtDate(state.lastBackup) : 'never';
+  main.innerHTML = `
+    <h1>Java Stream API practice</h1>
+    <p class="crumbs">${a.length} questions in ${TOPICS.length - 1} topics, Easy to Hard. Everything you write is saved in this browser as you type.</p>
+    <div class="stats">
+      <div class="stat"><div class="v" style="color:var(--ok)">${c.solved}</div><div class="l">Solved</div></div>
+      <div class="stat"><div class="v" style="color:var(--warn)">${c.attempted}</div><div class="l">Attempted</div></div>
+      <div class="stat"><div class="v">${c.todo}</div><div class="l">To do</div></div>
+      <div class="stat"><div class="v">${solvedToday}</div><div class="l">Solved today</div></div>
+    </div>
+    <div class="toolbar" style="margin-top:14px">
+      ${cont ? `<button class="primary" onclick="location.hash='#q/${cont.id}'">${state.last ? 'Continue' : 'Start'}: ${esc(cont.title)}</button>` : ''}
+      <button onclick="location.hash='#journal'">Open my journal</button>
+      <span class="saved">${syncOn() ? 'Synced to your gist' : `Last backup: ${backup} · <a href="#sync">turn on sync</a> to see your work on any device`}</span>
+    </div>
+    <h2>Topics</h2>
+    <div class="grid">${TOPICS.map(t => {
+      const qs = a.filter(q => q.t === t.id); if(t.id === 'mine' && !qs.length) return '';
+      const k = counts(qs), p = k.total ? k.solved / k.total * 100 : 0;
+      return `<a class="tcard" href="#topic/${t.id}"><b>${esc(t.name)}</b><small>${k.solved} of ${k.total} solved${k.attempted ? ` · ${k.attempted} in progress` : ''}</small><div class="pbar"><i style="width:${p}%"></i></div></a>`;
+    }).join('')}</div>
+    <h2>How to use it</h2>
+    <div class="card">
+      <ol style="margin:0;padding-left:20px">
+        <li>Open a question. Read it and the expected output. All questions use the same <a href="#setup">sample data</a>.</li>
+        <li>Write your stream code in the editor and print the result with <code>System.out.println</code>. Click <b>▶ Run</b> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>). If the output matches the expected output, the question is marked solved for you. Running needs the local runner: see <a href="#setup">How to run</a>.</li>
+        <li>Write a short note on what you learned. Use the <a href="#play">Playground</a> to try anything outside the questions.</li>
+        <li>Try for real before you open the hint or the solution. If you open the solution, the journal marks that question as "peeked".</li>
+        <li>Your work is kept in this browser. Use <b>Export backup</b> from time to time; <b>Import</b> brings it back on another browser or computer.</li>
+      </ol>
+    </div>`;
+}
+
+function renderTopic(id){
+  currentId = null; openTopics.add(id);
+  const t = topic(id), qs = all().filter(q => q.t === id);
+  main.innerHTML = `
+    <div class="crumbs"><a href="#">Home</a> · Topic</div>
+    <h1>${esc(t.name)}</h1>
+    <div class="intro">${t.intro}</div>
+    <h2>Questions</h2>
+    ${qs.length ? `<ul class="qlist card" style="padding:0">${qs.map(q => `<li><a href="#q/${q.id}"><span class="dot ${prog(q.id).status}"></span><span style="flex:1">${esc(q.title)}</span><span class="lv ${q.l}">${LV[q.l]}</span></a></li>`).join('')}</ul>`
+      : `<div class="empty">No questions here yet. <a href="#add">Add one</a>.</div>`}`;
+}
+
+function renderQ(q){
+  currentId = q.id; state.last = q.id; scheduleSave();
+  const list = ordered(), i = list.indexOf(q), prev = list[i-1], next = list[i+1];
+  const t = topic(q.t), inTopic = list.filter(x => x.t === q.t), n = inTopic.indexOf(q) + 1;
+  const p = prog(q.id);
+  main.innerHTML = `
+    <div class="crumbs"><a href="#topic/${t.id}">${esc(t.name)}</a> · ${n} of ${inTopic.length}</div>
+    <div class="qtitle"><h1>${esc(q.title)}</h1><span class="lv ${q.l}">${LV[q.l]}</span>${q.custom ? '<span class="tag">my question</span>' : ''}</div>
+    <div class="card prompt">${q.custom ? para(q.q) : q.q}
+      <details class="data"><summary>Sample data (emps, nums, words, sentence)</summary><pre class="code">${hl(DATA)}</pre></details>
+    </div>
+    ${q.exp ? `<div class="exp"><div class="lbl">Expected output</div><pre>${esc(q.exp)}</pre></div>` : ''}
+    <div class="lbl">Your solution</div>
+    <textarea id="code" class="editor" spellcheck="false" placeholder="// write your stream pipeline here, and print the result&#10;// e.g. System.out.println(result);&#10;// Tab indents · Ctrl+Enter runs"></textarea>
+    <div class="toolbar">
+      <button class="primary" id="runBtn" title="Ctrl+Enter">▶ Run</button>
+      <div class="seg" id="seg">
+        <button data-s="todo">To do</button><button data-s="attempted">Attempted</button><button data-s="solved">Solved ✓</button>
+      </div>
+      <button id="copyRun" title="Wraps the sample data and your code in a runnable class">Copy as Practice.java</button>
+      <span class="saved" id="saved"></span>
+    </div>
+    <div class="runout" id="runOut" hidden></div>
+    <div class="lbl">Notes: what you learned, where you got stuck</div>
+    <textarea id="notes" class="notes" placeholder="e.g. groupingBy's 3-argument form takes the map factory in the middle"></textarea>
+    <div class="reveal">
+      ${q.hint ? '<button id="hintBtn">Show hint</button>' : ''}
+      ${q.sol ? '<button id="solBtn">Show reference solution</button>' : ''}
+      ${q.custom ? `<button onclick="location.hash='#add/${q.id}'">Edit question</button><button class="danger" id="delBtn">Delete question</button>` : ''}
+    </div>
+    ${q.hint ? `<div class="hint" id="hint" hidden><b>Hint:</b> ${q.custom ? para(q.hint) : q.hint}</div>` : ''}
+    ${q.sol ? `<div id="sol" hidden><div class="lbl">Reference solution</div><pre class="code">${hl(q.sol)}</pre></div>` : ''}
+    <div class="meta" id="meta"></div>
+    <nav class="pn">
+      ${prev ? `<a href="#q/${prev.id}">← ${esc(prev.title)}</a>` : '<span></span>'}
+      ${next ? `<a href="#q/${next.id}" style="text-align:right">${esc(next.title)} →</a>` : '<span></span>'}
+    </nav>`;
+
+  const code = $('#code'), notes = $('#notes');
+  code.value = p.code; notes.value = p.notes;
+  const paintStatus = () => {
+    const s = prog(q.id);
+    main.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.s === s.status));
+    $('#meta').innerHTML = [s.solvedAt && s.status === 'solved' ? 'Solved ' + fmtDate(s.solvedAt) : '', s.updated ? 'Last edited ' + fmtDate(s.updated) : '', s.peeked ? '<span class="tag peek">peeked at solution</span>' : ''].filter(Boolean).join(' · ');
+  };
+  const setStatus = s => {
+    const cur = prog(q.id);
+    setProg(q.id, {status: s, solvedAt: s === 'solved' ? (cur.solvedAt || Date.now()) : 0});
+    paintStatus();
+    if(s === 'solved') toast(next ? 'Marked solved. Next: ' + next.title : 'Marked solved');
+  };
+  paintStatus();
+  main.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => setStatus(b.dataset.s)));
+
+  code.addEventListener('input', () => {
+    const cur = prog(q.id);
+    const patch = {code: code.value};
+    const statusChange = cur.status === 'todo' && code.value.trim();
+    if(statusChange) patch.status = 'attempted';
+    setProg(q.id, patch, !statusChange);
+    if(statusChange) paintStatus();
+  });
+  notes.addEventListener('input', () => setProg(q.id, {notes: notes.value}, true));
+  const runBox = $('#runOut'), runBtn = $('#runBtn');
+  if(p.output != null) paintRun(runBox, {out:p.output, exit:p.runExit ?? 0, timedOut:false}, q.exp, p.runAt);
+  const doRun = async () => {
+    if(runBtn.disabled) return;
+    if(!CAN_RUN || !runnerUp){ await pingRunner(); if(!runnerUp){ runBox.hidden = false; runBox.innerHTML = `<div class="runhead warn">The runner is not running</div>` + START_HELP; return; } }
+    if(!code.value.trim()){ toast('Write some code first'); return; }
+    runBtn.disabled = true; runBtn.textContent = 'Running…';
+    runBox.hidden = false; runBox.innerHTML = `<div class="runhead info">Compiling and running…</div><pre></pre>`;
+    try{
+      const res = await runJava(q, code.value);
+      const c = paintRun(runBox, res, q.exp);
+      const cur = prog(q.id);
+      const patch = {output: res.out.slice(0, 8000), runExit: res.exit, runAt: Date.now()};
+      if(cur.status === 'todo') patch.status = 'attempted';
+      if(c.match && cur.status !== 'solved'){ patch.status = 'solved'; patch.solvedAt = Date.now(); toast('Correct! Marked solved' + (next ? '. Next: ' + next.title : '')); }
+      setProg(q.id, patch); paintStatus();
+    }catch(err){
+      runnerUp = false; pingRunner();
+      runBox.innerHTML = `<div class="runhead bad">Could not reach the runner (${esc(err.message)})</div>` + START_HELP;
+    }finally{ runBtn.disabled = false; runBtn.textContent = '▶ Run'; }
+  };
+  runBtn.addEventListener('click', doRun);
+  code.addEventListener('keydown', e => {
+    if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); doRun(); return; }
+    if((e.ctrlKey || e.metaKey) && e.key === 's'){ e.preventDefault(); clearTimeout(saveTimer); saveNow(); toast('Saved'); return; }
+    const s = code.selectionStart, en = code.selectionEnd, v = code.value;
+    if(e.key === 'Tab'){
+      e.preventDefault();
+      if(e.shiftKey){
+        const ls = v.lastIndexOf('\n', s - 1) + 1;
+        const m = v.slice(ls).match(/^ {1,4}/);
+        if(m){ code.setRangeText('', ls, ls + m[0].length, 'preserve'); }
+      } else code.setRangeText('    ', s, en, 'end');
+      code.dispatchEvent(new Event('input'));
+    } else if(e.key === 'Enter' && !e.shiftKey){
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      const indent = (v.slice(ls, s).match(/^\s*/) || [''])[0];
+      const extra = /[{(]\s*$/.test(v.slice(ls, s)) ? '    ' : '';
+      if(indent || extra){ e.preventDefault(); code.setRangeText('\n' + indent + extra, s, en, 'end'); code.dispatchEvent(new Event('input')); }
+    }
+  });
+  $('#copyRun').addEventListener('click', () => copy(practiceFile(q, code.value)));
+  $('#hintBtn')?.addEventListener('click', e => { const h = $('#hint'); h.hidden = !h.hidden; e.target.textContent = h.hidden ? 'Show hint' : 'Hide hint'; });
+  $('#solBtn')?.addEventListener('click', e => {
+    const s = $('#sol'); s.hidden = !s.hidden; e.target.textContent = s.hidden ? 'Show reference solution' : 'Hide reference solution';
+    if(!s.hidden && !prog(q.id).peeked){ setProg(q.id, {peeked:true}, true); paintStatus(); }
+  });
+  $('#delBtn')?.addEventListener('click', () => {
+    if(!confirm('Delete this question and your answer to it?')) return;
+    state.custom = state.custom.filter(c => c.id !== q.id); delete state.progress[q.id];
+    state.deleted = state.deleted || {}; state.deleted[q.id] = Date.now();
+    saveNow(); location.hash = '#topic/' + q.t;
+  });
+}
+
+let jFilter = 'all', jSearch = '';
+function renderJournal(){
+  currentId = null;
+  const a = all();
+  const entries = a.map(q => ({q, p: prog(q.id)}))
+    .filter(({p}) => p.status !== 'todo' || p.code.trim() || p.notes.trim())
+    .sort((x, y) => y.p.updated - x.p.updated);
+  const term = jSearch.trim().toLowerCase();
+  const shown = entries.filter(({q, p}) => (jFilter === 'all' || p.status === jFilter) &&
+    (!term || (q.title + ' ' + p.code + ' ' + p.notes).toLowerCase().includes(term)));
+  const c = counts(a);
+  main.innerHTML = `
+    <div class="crumbs"><a href="#">Home</a> · Journal</div>
+    <h1>My journal</h1>
+    <p class="crumbs">Every question you have worked on, newest first, with your own code and notes. ${c.solved} solved, ${c.attempted} attempted.</p>
+    <input id="jSearch" type="search" placeholder="Search your code and notes, e.g. groupingBy" value="${escA(jSearch)}">
+    <div class="chips">${['all','solved','attempted'].map(f => `<button data-f="${f}" class="${f===jFilter?'on':''}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}
+      <button id="jMd" style="margin-left:auto">Export as Markdown</button></div>
+    ${shown.length ? shown.map(({q, p}) => `
+      <div class="jentry">
+        <div class="jh"><span class="dot ${p.status}"></span><a href="#q/${q.id}">${esc(q.title)}</a><span class="lv ${q.l}">${LV[q.l]}</span><span class="tag">${esc(topic(q.t).name)}</span>${p.peeked ? '<span class="tag peek">peeked</span>' : ''}</div>
+        <div class="jm">${p.status === 'solved' && p.solvedAt ? 'Solved ' + fmtDate(p.solvedAt) + ' · ' : ''}Last edited ${fmtDate(p.updated)}</div>
+        ${p.code.trim() ? `<pre class="code">${hl(p.code)}</pre>` : '<div class="jm">No code written yet.</div>'}
+        ${p.output != null ? `<div class="lbl" style="margin-top:10px">Output${p.runAt ? ' · ' + fmtDate(p.runAt) : ''}</div><pre class="code">${esc(p.output) || '(no output)'}</pre>` : ''}
+        ${p.notes.trim() ? `<div class="jn">${esc(p.notes)}</div>` : ''}
+      </div>`).join('')
+    : `<div class="empty">${entries.length ? 'Nothing matches.' : 'Nothing here yet. Solve your first question and it will show up here.'}</div>`}`;
+  $('#jSearch').addEventListener('input', e => { jSearch = e.target.value; renderJournal(); const n = $('#jSearch'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); });
+  main.querySelectorAll('.chips button[data-f]').forEach(b => b.addEventListener('click', () => { jFilter = b.dataset.f; renderJournal(); }));
+  $('#jMd').addEventListener('click', exportMd);
+}
+
+function renderAdd(editId){
+  currentId = null;
+  const ex = editId ? state.custom.find(c => c.id === editId) : null;
+  main.innerHTML = `
+    <div class="crumbs"><a href="#">Home</a> · ${ex ? 'Edit' : 'Add'} question</div>
+    <h1>${ex ? 'Edit my question' : 'Add my own question'}</h1>
+    <p class="crumbs">For questions from interviews, books or colleagues. Saved with the rest of your work and included in backups.</p>
+    <form class="card form" id="addForm">
+      <label for="f_title">Title</label><input id="f_title" required value="${escA(ex?.title)}" placeholder="e.g. Group employees by age band">
+      <div class="row">
+        <div><label for="f_topic">Topic</label><select id="f_topic">${TOPICS.map(t => `<option value="${t.id}" ${(ex ? ex.t : 'mine') === t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>
+        <div><label for="f_lv">Level</label><select id="f_lv">${Object.entries(LV).map(([k, v]) => `<option value="${k}" ${(ex ? ex.l : 'M') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      </div>
+      <label for="f_q">Question</label><textarea id="f_q" required rows="4">${esc(ex?.q)}</textarea>
+      <label for="f_exp">Expected output (optional)</label><textarea id="f_exp" rows="2" style="font-family:monospace">${esc(ex?.exp)}</textarea>
+      <label for="f_hint">Hint (optional)</label><textarea id="f_hint" rows="2">${esc(ex?.hint)}</textarea>
+      <label for="f_sol">Reference solution (optional)</label><textarea id="f_sol" rows="6" class="editor" style="min-height:120px">${esc(ex?.sol)}</textarea>
+      <div class="toolbar" style="margin-top:14px"><button class="primary" type="submit">${ex ? 'Save changes' : 'Add question'}</button><button type="button" onclick="history.back()">Cancel</button></div>
+    </form>`;
+  $('#addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = id => $(id).value;
+    const obj = {id: ex ? ex.id : 'mine-' + Date.now().toString(36), t: v('#f_topic'), l: v('#f_lv'), title: v('#f_title').trim(), q: v('#f_q'), exp: v('#f_exp'), hint: v('#f_hint'), sol: v('#f_sol'), created: ex?.created || Date.now(), edited: Date.now()};
+    if(ex) state.custom = state.custom.map(c => c.id === ex.id ? obj : c); else state.custom.push(obj);
+    saveNow(); toast(ex ? 'Question updated' : 'Question added');
+    location.hash = '#q/' + obj.id;
+  });
+}
+
+function renderPlay(){
+  currentId = null;
+  const q = {title: 'Playground', exp: ''};
+  main.innerHTML = `
+    <div class="crumbs"><a href="#">Home</a> · Playground</div>
+    <h1>Playground</h1>
+    <p class="crumbs">Try anything here. The sample data (<code>emps</code>, <code>nums</code>, <code>words</code>, <code>sentence</code>) is already declared. What you write here is saved too.</p>
+    <details class="data"><summary>Sample data</summary><pre class="code">${hl(DATA)}</pre></details>
+    <div class="lbl">Code</div>
+    <textarea id="code" class="editor" spellcheck="false" style="min-height:320px" placeholder="// Ctrl+Enter runs"></textarea>
+    <div class="toolbar"><button class="primary" id="runBtn">▶ Run</button><button id="copyRun">Copy as Practice.java</button><span class="saved" id="saved"></span></div>
+    <div class="runout" id="runOut" hidden></div>`;
+  const code = $('#code'), runBox = $('#runOut'), runBtn = $('#runBtn');
+  code.value = state.playground ?? 'System.out.println(\n    emps.stream()\n        .map(Employee::name)\n        .toList()\n);';
+  code.addEventListener('input', () => { state.playground = code.value; state.playgroundAt = Date.now(); scheduleSave(); });
+  const doRun = async () => {
+    if(runBtn.disabled) return;
+    if(!CAN_RUN || !runnerUp){ await pingRunner(); if(!runnerUp){ runBox.hidden = false; runBox.innerHTML = `<div class="runhead warn">The runner is not running</div>` + START_HELP; return; } }
+    runBtn.disabled = true; runBtn.textContent = 'Running…';
+    runBox.hidden = false; runBox.innerHTML = `<div class="runhead info">Compiling and running…</div><pre></pre>`;
+    try{ paintRun(runBox, await runJava(q, code.value), ''); }
+    catch(err){ runnerUp = false; pingRunner(); runBox.innerHTML = `<div class="runhead bad">Could not reach the runner (${esc(err.message)})</div>` + START_HELP; }
+    finally{ runBtn.disabled = false; runBtn.textContent = '▶ Run'; }
+  };
+  runBtn.addEventListener('click', doRun);
+  $('#copyRun').addEventListener('click', () => copy(practiceFile(q, code.value)));
+  code.addEventListener('keydown', e => {
+    if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); doRun(); return; }
+    const s = code.selectionStart, en = code.selectionEnd, v = code.value;
+    if(e.key === 'Tab'){ e.preventDefault(); code.setRangeText('    ', s, en, 'end'); code.dispatchEvent(new Event('input')); }
+    else if(e.key === 'Enter' && !e.shiftKey){
+      const ls = v.lastIndexOf('\n', s - 1) + 1, indent = (v.slice(ls, s).match(/^\s*/) || [''])[0];
+      const extra = /[{(]\s*$/.test(v.slice(ls, s)) ? '    ' : '';
+      if(indent || extra){ e.preventDefault(); code.setRangeText('\n' + indent + extra, s, en, 'end'); code.dispatchEvent(new Event('input')); }
+    }
+  });
+}
+
+function renderSync(){
+  currentId = null;
+  const ae = document.activeElement;
+  if(ae && ae.closest && ae.closest('#syncForm')) return;   // don't wipe the form while it's being filled in
+  main.innerHTML = `
+    <div class="crumbs"><a href="#">Home</a> · Sync</div>
+    <h1>Sync across devices</h1>
+    ${syncOn() ? `
+    <div class="card">
+      <p style="margin-top:0"><b style="color:var(--ok)">Sync is on.</b> Connected as <b>${esc(sync.login || '?')}</b>. Your progress is saved to
+        <a href="https://gist.github.com/${escA(sync.gistId)}" target="_blank" rel="noopener">your secret gist</a>
+        a few seconds after each change, and pulled when you open or come back to this page.</p>
+      <p>${syncState.busy ? 'Syncing now…' : syncState.error ? `<span style="color:var(--bad)">Last sync failed: ${esc(syncState.error)}</span>` : syncState.at ? 'Last synced ' + fmtDate(syncState.at) + '.' : ''}</p>
+      <div class="toolbar"><button class="primary" id="syncNowBtn">Sync now</button><button class="danger" id="disconnectBtn">Turn off sync on this device</button></div>
+      <p class="crumbs" style="margin-bottom:0">Turning sync off keeps everything on this device and in the gist; it only stops this browser from syncing.</p>
+    </div>` : `
+    <div class="card">
+      <p style="margin-top:0">Right now your work is only in this browser. Connect a GitHub token and it is kept in a <b>secret Gist</b> on your account, so the same journal shows up on your phone, another laptop or the localhost page.</p>
+      <ol style="padding-left:20px">
+        <li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Java%20Streams%20practice" target="_blank" rel="noopener">Create a token</a> on GitHub. The link opens a classic token with only the <b>gist</b> box ticked. Leave it that way, pick an expiry, and click <b>Generate token</b>.</li>
+        <li>Paste it below and click <b>Connect</b>. The first device creates the gist; other devices find it on their own when you connect them with a token for the same account.</li>
+      </ol>
+      <form id="syncForm" class="form">
+        <label for="s_token">GitHub token</label>
+        <input id="s_token" type="password" autocomplete="off" required placeholder="ghp_…">
+        <label for="s_gist">Gist ID (optional, only if you want to point at a specific gist)</label>
+        <input id="s_gist" autocomplete="off" placeholder="leave empty to find or create it">
+        <div class="toolbar" style="margin-top:14px"><button class="primary" type="submit" id="connectBtn">Connect</button><span class="saved" id="syncMsg"></span></div>
+      </form>
+    </div>`}
+    <h2>Good to know</h2>
+    <div class="card">
+      <ul style="margin:0;padding-left:20px">
+        <li>The token is kept only in this browser's storage. A token with just the gist scope can't read or change your repositories.</li>
+        <li>A secret gist is not listed or searchable, but anyone who has its link can open it. Don't share the link if you want your answers private.</li>
+        <li>If you edit the same question on two devices at once, the edit saved last wins.</li>
+        <li>The public repository holds the page and the questions only. Your answers live in the gist, not in the repo.</li>
+      </ul>
+    </div>`;
+  $('#syncNowBtn')?.addEventListener('click', () => syncNow());
+  $('#disconnectBtn')?.addEventListener('click', () => {
+    if(!confirm('Turn off sync on this device? Your work stays here and in the gist.')) return;
+    sync = {}; saveSyncCfg(); paintSync(); renderSync(); toast('Sync turned off on this device');
+  });
+  $('#syncForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('#connectBtn'), msg = $('#syncMsg');
+    btn.disabled = true; msg.textContent = 'Connecting…';
+    try{
+      await connectSync($('#s_token').value, $('#s_gist').value);
+      document.activeElement?.blur();
+      toast('Sync is on'); renderSync();
+    }catch(err){
+      sync = {}; saveSyncCfg(); paintSync();
+      msg.innerHTML = `<span style="color:var(--bad)">${esc(err.message)}</span>`; btn.disabled = false;
+    }
+  });
+}
+
+function renderSetup(){
+  currentId = null;
+  const sample = practiceFile({title: 'Even numbers'}, 'List<Integer> evens = nums.stream()\n        .filter(n -> n % 2 == 0)\n        .toList();\nSystem.out.println(evens);');
+  main.innerHTML = `
+    <div class="crumbs"><a href="#">Home</a> · How to run</div>
+    <h1>How to run your code</h1>
+    <div class="card">
+      <p style="margin-top:0"><b>Runner status:</b> ${runnerUp ? `<span style="color:var(--ok)">connected, Java ${esc(javaVersion)}. ▶ Run works on every question.</span>` : `<span style="color:var(--warn)">not connected.</span>`}</p>
+      <p>A browser can't run Java by itself, so a tiny local server, <code>Runner.java</code> (in the same folder as this page), does it with your machine's Java. Start it once per session:</p>
+      <pre class="code">cd ~/Desktop/java-streams-practice
+java Runner.java</pre>
+      <p>Keep the terminal open while you practise (<kbd>Ctrl</kbd>+<kbd>C</kbd> stops it). Both <a href="http://localhost:8765">http://localhost:8765</a> and the hosted page on GitHub Pages can use it. On the hosted page the browser may ask once to allow access to your local network; allow it. Each run wraps your code in a <code>Practice</code> class with the sample data, compiles and runs it (stopping it after 10 seconds), and shows the output. Errors point at the line in your editor. You need <b>Java 16 or newer</b>.</p>
+      <p style="margin-bottom:0" class="crumbs">The runner only listens on this computer (127.0.0.1) and only accepts code from the page it serves, so other websites can't use it. To run code elsewhere, click <b>Copy as Practice.java</b> and run <code>java Practice.java</code>.</p>
+    </div>
+    <div class="toolbar"><button id="cpData">Copy sample data</button><button id="cpFile">Copy example Practice.java</button></div>
+    <div class="lbl">Sample data used by every question</div>
+    <pre class="code">${hl(DATA)}</pre>
+    <div class="lbl">Example Practice.java</div>
+    <pre class="code">${hl(sample)}</pre>
+    <h2>Where your work is kept</h2>
+    <div class="card">
+      Your code, notes and status are saved in this browser's local storage as you type, for this file in this browser. Clearing browser data or using a private window removes it.
+      <b>Export backup</b> downloads a JSON file with everything; <b>Import</b> loads it back and keeps the newer version of each answer. <b>Export .md</b> gives you a readable journal you can keep in notes or git.
+    </div>`;
+  $('#cpData').addEventListener('click', () => copy(DATA));
+  $('#cpFile').addEventListener('click', () => copy(sample));
+}
+
+/* ---------------------------------------------------------- import/export */
+function stamp(){ return new Date().toISOString().slice(0, 10); }
+function exportJson(){
+  state.lastBackup = Date.now(); saveNow();
+  download(`java-streams-practice-backup-${stamp()}.json`, JSON.stringify({v:1, exportedAt:new Date().toISOString(), progress:state.progress, custom:state.custom, deleted:state.deleted || {}, playground:state.playground ?? null, playgroundAt:state.playgroundAt || 0}, null, 2), 'application/json');
+  toast('Backup downloaded');
+}
+function exportMd(){
+  const a = all();
+  let md = `# Java Streams practice journal\n\nExported ${new Date().toLocaleString()}. ${counts(a).solved} of ${a.length} solved.\n`;
+  for(const t of TOPICS){
+    const qs = a.filter(q => q.t === t.id).filter(q => { const p = prog(q.id); return p.status !== 'todo' || p.code.trim() || p.notes.trim(); });
+    if(!qs.length) continue;
+    md += `\n## ${t.name}\n`;
+    for(const q of qs){
+      const p = prog(q.id);
+      const qtext = q.custom ? q.q : q.q.replace(/<pre[^>]*>([\s\S]*?)<\/pre>/g, '\n\n```java\n$1\n```\n').replace(/<\/?code>/g, '`').replace(/<[^>]+>/g, '').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+      md += `\n### ${q.title} (${LV[q.l]}) — ${p.status}${p.peeked ? ', peeked' : ''}\n\n${qtext.trim()}\n\n`;
+      if(q.exp) md += 'Expected:\n\n```\n' + q.exp + '\n```\n\n';
+      if(p.code.trim()) md += 'My solution:\n\n```java\n' + p.code.trimEnd() + '\n```\n\n';
+      if(p.output != null) md += 'Output:\n\n```\n' + p.output.trimEnd() + '\n```\n\n';
+      if(p.notes.trim()) md += '> ' + p.notes.trim().replace(/\n/g, '\n> ') + '\n\n';
+      md += `_${p.solvedAt && p.status === 'solved' ? 'Solved ' + fmtDate(p.solvedAt) + ' · ' : ''}Last edited ${fmtDate(p.updated)}_\n`;
+    }
+  }
+  download(`java-streams-journal-${stamp()}.md`, md, 'text/markdown');
+  toast('Journal downloaded');
+}
+function importJson(file){
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      if(!d || typeof d.progress !== 'object') throw new Error('not a backup file');
+      const n = mergeIn(d);
+      saveNow(); route();
+      toast(n ? `Imported ${n} change${n===1?'':'s'}` : 'Nothing new in that file');
+    }catch(e){ toast('Could not import: ' + e.message); }
+  };
+  r.readAsText(file);
+}
+
+/* ----------------------------------------------------------------- wiring */
+function applyTheme(){
+  if(state.theme) document.documentElement.setAttribute('data-theme', state.theme);
+  else document.documentElement.removeAttribute('data-theme');
+  $('#themeBtn').title = 'Theme: ' + (state.theme || 'system');
+}
+$('#themeBtn').addEventListener('click', () => {
+  state.theme = state.theme === null ? 'light' : state.theme === 'light' ? 'dark' : null;
+  applyTheme(); saveNow(); toast('Theme: ' + (state.theme || 'follow system'));
+});
+$('#exportBtn').addEventListener('click', exportJson);
+$('#mdBtn').addEventListener('click', exportMd);
+$('#importBtn').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', e => { if(e.target.files[0]) importJson(e.target.files[0]); e.target.value = ''; });
+$('#menuBtn').addEventListener('click', () => side.classList.toggle('open'));
+$('#randomBtn').addEventListener('click', () => {
+  const pool = all().filter(q => prog(q.id).status !== 'solved' && q.id !== currentId);
+  if(!pool.length){ toast('You have solved everything!'); return; }
+  location.hash = '#q/' + pool[Math.floor(Math.random() * pool.length)].id;
+});
+
+function route(keepScroll){
+  if(keepScroll === true && location.hash === '#sync'){ renderSidebar(); renderHeader(); return; }
+  const y = window.scrollY;
+  const [v, arg] = location.hash.slice(1).split('/');
+  if(v === 'q' && byId(arg)) renderQ(byId(arg));
+  else if(v === 'topic' && topic(arg)) renderTopic(arg);
+  else if(v === 'journal') renderJournal();
+  else if(v === 'add') renderAdd(arg);
+  else if(v === 'setup') renderSetup();
+  else if(v === 'play') renderPlay();
+  else if(v === 'sync') renderSync();
+  else renderHome();
+  renderSidebar(); renderHeader();
+  side.classList.remove('open');
+  window.scrollTo(0, keepScroll === true ? y : 0);
+}
+window.addEventListener('hashchange', () => route());
+document.getElementById('storageBanner').hidden = storageOK;
+$('#runnerBadge').addEventListener('click', () => location.hash = '#setup');
+$('#syncBadge').addEventListener('click', () => location.hash = '#sync');
+applyTheme();
+route();
+paintSync();
+if(syncOn()) syncNow({initial:true});
+// On the hosted page, only probe localhost once the runner has been used from this browser,
+// so a phone doesn't get a "local network access" prompt on every visit.
+if(SERVED_BY_RUNNER || runnerSeen()) pingRunner().then(() => { if(location.hash === '#setup') renderSetup(); });
+else { const b = $('#runnerBadge'); b.className = 'tag down'; b.textContent = '● Run off'; b.title = 'Click ▶ Run on a question to connect to Runner.java on this computer.'; }
+</script>
+</body>
+</html>
