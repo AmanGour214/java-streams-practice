@@ -142,6 +142,60 @@ kbd{font-family:inherit;font-size:11.5px;border:1px solid var(--line);border-bot
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;transition:transform .25s;z-index:50;max-width:calc(100% - 32px)}
 #toast.show{transform:translateX(-50%) translateY(0)}
 .banner{background:var(--warn-soft);color:var(--warn);padding:8px 16px;font-size:13.5px;border-bottom:1px solid var(--line)}
+header.top nav button.main{font-weight:600}
+header.top nav button.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.sidenav{display:flex;flex-direction:column;gap:2px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sidenav a{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;color:var(--ink);font-weight:600;font-size:14px}
+.sidenav a:hover{background:var(--line);text-decoration:none}
+.sidenav a.active{background:var(--accent-soft);color:var(--accent)}
+.sidenav .cnt{font-weight:500;font-size:12px;color:var(--muted)}
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.path a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);box-shadow:var(--shadow)}
+.path a:hover{border-color:var(--accent);text-decoration:none}
+.path .step{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:13px;margin-right:6px}
+.path b{font-size:16px}
+.path p{margin:6px 0 8px;color:var(--muted);font-size:13.5px}
+.lesson{font-size:15.5px}
+.lesson h2{margin-top:28px}
+.lesson table,.tbl{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px;background:var(--panel)}
+.lesson th,.lesson td,.tbl th,.tbl td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.lesson th,.tbl th{background:var(--panel-2);font-size:13px}
+.tblwrap{overflow-x:auto}
+.callout{border-radius:10px;padding:12px 16px;margin:14px 0;border:1px solid var(--line);background:var(--panel)}
+.callout.tip{border-left:4px solid var(--accent)}
+.callout.warn{border-left:4px solid var(--warn);background:var(--warn-soft)}
+.callout.remember{border-left:4px solid var(--ok);background:var(--ok-soft)}
+.callout .ct{font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.callout ul{margin:4px 0;padding-left:20px}
+.ex{margin:14px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.ex pre.code{border:0;border-radius:0;margin:0}
+.ex .exlbl{font-size:12.5px;font-weight:600;padding:7px 12px;border-bottom:1px solid var(--line);background:var(--panel-2);color:var(--muted)}
+.ex .exout{border-top:1px solid var(--line)}
+.ex .exout span{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:6px 14px 0;background:var(--code-bg)}
+.ex .exout pre{padding:4px 14px 10px;background:var(--code-bg);font-size:13px}
+.ex .toolbar{padding:8px 12px;margin:0;border-top:1px solid var(--line)}
+.ex .runout{margin:0;border:0;border-top:1px solid var(--line);border-radius:0}
+.ex button{font-size:13px;padding:4px 10px}
+.llist{list-style:none;padding:0;margin:12px 0}
+.llist li a{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--panel);color:var(--ink)}
+.llist li a:hover{border-color:var(--accent);text-decoration:none}
+.llist .num{flex:none;width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:var(--line);font-weight:700;font-size:13px}
+.llist .num.done{background:var(--ok);color:#fff}
+.llist small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tabs a{padding:6px 12px;border-radius:8px;color:var(--ink);border:1px solid var(--line);background:var(--panel)}
+.tabs a.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tabs a:hover{text-decoration:none;border-color:var(--accent)}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow);min-height:220px}
+.fcard .fq{font-size:19px;font-weight:600;line-height:1.4;margin:10px 0 16px}
+.fcard .fa{border-top:1px dashed var(--line);padding-top:14px;margin-top:6px}
+.fcard .fa p{margin:.4em 0}
+.fcard .fa ul{margin:.4em 0;padding-left:20px}
+.flist details{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:10px 14px}
+.flist summary{cursor:pointer;font-weight:600}
+.flist .fa{margin-top:8px}
+.tag.known{background:var(--ok-soft);color:var(--ok)}
+.tag.again{background:var(--warn-soft);color:var(--warn)}
 .runout{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
 .runhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;font-size:13.5px;font-weight:600;border-bottom:1px solid var(--line)}
 .runhead.ok{background:var(--ok-soft);color:var(--ok)}
@@ -180,19 +234,19 @@ kbd{font-family:inherit;font-size:11.5px;border:1px solid var(--line);border-bot
   <div class="bar"><div class="pbar"><i id="pbarFill"></i></div><span class="ptext" id="ptext"></span></div>
   <span id="runnerBadge" class="tag" title="Status of the local Java runner"></span>
   <span id="syncBadge" class="tag" style="cursor:pointer;white-space:nowrap"></span>
-  <nav>
-    <button onclick="location.hash='#sync'" title="Sync your progress across devices">Sync</button>
-    <button onclick="location.hash='#play'" title="Free editor to try anything">Playground</button>
+  <nav id="topnav">
+    <button class="main" data-nav="learn" onclick="location.hash='#learn'" title="Lessons from zero, in order">Learn</button>
+    <button class="main" data-nav="" onclick="location.hash='#'" title="Practice questions by topic">Practice</button>
+    <button class="main" data-nav="revise" onclick="location.hash='#revise'" title="Interview flashcards, cheat sheet, patterns">Revise</button>
+    <button data-nav="play" onclick="location.hash='#play'" title="Free editor to try anything">Playground</button>
+    <button data-nav="journal" onclick="location.hash='#journal'">Journal</button>
     <button id="randomBtn" title="Open a random question you haven't solved">Random</button>
-    <button onclick="location.hash='#journal'">Journal</button>
-    <button onclick="location.hash='#add'">+ My question</button>
-    <button onclick="location.hash='#setup'">How to run</button>
-    <button id="exportBtn" title="Download all your work as a JSON file">Export backup</button>
-    <button id="importBtn" title="Load a backup file">Import</button>
-    <button id="mdBtn" title="Download your journal as Markdown">Export .md</button>
+    <button data-nav="add" onclick="location.hash='#add'">+ My question</button>
+    <button data-nav="sync" onclick="location.hash='#sync'" title="Sync across devices, export and import backups">Sync &amp; backup</button>
+    <button data-nav="setup" onclick="location.hash='#setup'">How to run</button>
     <button id="themeBtn" class="ghost" title="Theme">◐</button>
-    <input type="file" id="importFile" accept=".json,application/json" hidden>
   </nav>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
 </header>
 <div class="layout">
   <aside id="side"></aside>
@@ -979,10 +1033,806 @@ R`Collector<String, StringJoiner, String> pipeJoin = Collector.of(
 String s = words.stream().distinct().collect(pipeJoin);
 System.out.println(s);`);
 
+/* ---------------------------------------------------------------- lessons */
+// A lesson body is a list of HTML strings and runnable examples X(code, expectedOutput, label).
+const X = (code, out, label) => ({code, out, label});
+const TIP = (h) => `<div class="callout tip"><div class="ct">Tip</div>${h}</div>`;
+const WARN = (h) => `<div class="callout warn"><div class="ct">Common mistake</div>${h}</div>`;
+const REMEMBER = (items) => `<div class="callout remember"><div class="ct">Remember</div><ul>${items.map(i => '<li>' + i + '</li>').join('')}</ul></div>`;
+
+const LESSONS = [
+{id:'lambda', title:'Lambdas, method references and functional interfaces', mins:12, topic:null,
+ intro:'The building blocks every stream uses. Read this first, even if you have seen lambdas before.',
+ body:[
+`<h2>In plain words</h2>
+<p>A <b>lambda</b> is a small piece of code that you hand to someone else to run later. Think of a sticky note with one instruction on it: "double it", "is it even?", "make an empty box". You don't give the note a name; you just pass it along.</p>
+<p>Streams are built on this. <code>filter</code>, <code>map</code>, <code>sorted</code>, <code>collect</code> and the rest all take a note telling them what to do with each item.</p>
+<h2>The shape: <code>(inputs) -&gt; result</code></h2>
+<div class="tblwrap"><table><tr><th>Shape</th><th>Example</th><th>Read it as</th></tr>
+<tr><td>no input</td><td><code>() -&gt; "hi"</code></td><td>take nothing, give back "hi"</td></tr>
+<tr><td>one input</td><td><code>x -&gt; x * 2</code></td><td>take x, give back x times 2 (brackets around x are optional)</td></tr>
+<tr><td>two inputs</td><td><code>(a, b) -&gt; a + b</code></td><td>take a and b, give back their sum</td></tr>
+<tr><td>several lines</td><td><code>x -&gt; { int y = x * 2; return y + 1; }</code></td><td>with curly braces you must write <code>return</code> yourself</td></tr></table></div>
+<h2>Every lambda has a type: a functional interface</h2>
+<p>Java needs to know what kind of note it is. That kind is a <b>functional interface</b>: an interface with exactly <b>one</b> method to fill in. You never write these yourself for streams; Java ships them in <code>java.util.function</code>. Each has a method you call to use the note.</p>`,
+X(R`Function<Integer, Integer> doubleIt = x -> x * 2;
+Predicate<Integer> isEven = x -> x % 2 == 0;
+Supplier<String> greet = () -> "hello";
+BinaryOperator<Integer> add = (a, b) -> a + b;
+
+System.out.println(doubleIt.apply(5));
+System.out.println(isEven.test(7));
+System.out.println(greet.get());
+System.out.println(add.apply(2, 3));`, `10
+false
+hello
+5`, 'Four notes, four types'),
+`<div class="tblwrap"><table><tr><th>Interface</th><th>Shape</th><th>Call it with</th><th>Streams use it in</th></tr>
+<tr><td><code>Predicate&lt;T&gt;</code></td><td>T → true/false</td><td><code>test</code></td><td><code>filter</code>, <code>anyMatch</code>, <code>takeWhile</code></td></tr>
+<tr><td><code>Function&lt;T, R&gt;</code></td><td>T → R</td><td><code>apply</code></td><td><code>map</code>, <code>groupingBy</code> key, <code>toMap</code> key/value</td></tr>
+<tr><td><code>Consumer&lt;T&gt;</code></td><td>T → nothing</td><td><code>accept</code></td><td><code>forEach</code>, <code>peek</code>, <code>ifPresent</code></td></tr>
+<tr><td><code>Supplier&lt;T&gt;</code></td><td>nothing → T</td><td><code>get</code></td><td><code>toCollection</code>, <code>orElseGet</code>, <code>Stream.generate</code></td></tr>
+<tr><td><code>BinaryOperator&lt;T&gt;</code></td><td>(T, T) → T</td><td><code>apply</code></td><td><code>reduce</code>, <code>toMap</code> merge</td></tr>
+<tr><td><code>Comparator&lt;T&gt;</code></td><td>(T, T) → int</td><td><code>compare</code></td><td><code>sorted</code>, <code>max</code>, <code>min</code></td></tr></table></div>
+<h2>Why does <code>() -&gt;</code> have nothing inside?</h2>
+<p>Look at this code from the Collectors questions:</p>
+<pre class="code">Collectors.toCollection(() -&gt; new TreeSet&lt;&gt;(Comparator.reverseOrder()))</pre>
+<p>The empty <code>()</code> means the note <b>takes nothing</b>. Its only job is to <b>make something</b>: a new, empty TreeSet that sorts in reverse. That's a <code>Supplier</code>. You never call it yourself. <code>collect</code> calls it when it needs a fresh, empty box to fill.</p>
+<p>It has no name because you hand it over once and never need to refer to it again. If you want a name, store it in a variable:</p>`,
+X(R`Supplier<TreeSet<String>> makeReverseSet = () -> new TreeSet<>(Comparator.reverseOrder());
+
+TreeSet<String> set = makeReverseSet.get();   // this is what collect does for you
+set.addAll(words);
+System.out.println(set);`, `[kiwi, grape, fig, date, cherry, banana, apple]`, 'Giving the note a name'),
+`<h2>Method references: a shorter note</h2>
+<p>When a lambda only calls one method that already exists, you can write just the method's name with <code>::</code>. Both mean the same thing:</p>
+<div class="tblwrap"><table><tr><th>Kind</th><th>Method reference</th><th>Same as the lambda</th></tr>
+<tr><td>a method of the item itself</td><td><code>String::toUpperCase</code><br><code>Employee::name</code></td><td><code>s -&gt; s.toUpperCase()</code><br><code>e -&gt; e.name()</code></td></tr>
+<tr><td>a static method</td><td><code>Integer::parseInt</code></td><td><code>s -&gt; Integer.parseInt(s)</code></td></tr>
+<tr><td>a method of one fixed object</td><td><code>System.out::println</code></td><td><code>x -&gt; System.out.println(x)</code></td></tr>
+<tr><td>a constructor</td><td><code>TreeSet::new</code></td><td><code>() -&gt; new TreeSet&lt;&gt;()</code></td></tr></table></div>
+<p>That's why the code above uses a lambda and not <code>TreeSet::new</code>: the shortcut can only make a <i>plain</i> TreeSet. To pass <code>reverseOrder()</code> in, you need the lambda.</p>`,
+X(R`List<String> names = emps.stream().map(Employee::name).toList();
+names.forEach(System.out::println);`, `Asha
+Ravi
+Meena
+John
+Priya
+Karan
+Divya
+Arjun`, 'Method references in action'),
+`<h2>The one rule: a lambda can read outside variables, not change them</h2>
+<p>A lambda can <b>use</b> a local variable from outside, as long as that variable is never changed. Java calls this <b>effectively final</b>.</p>`,
+X(R`int limit = 100000;                  // set once, never changed
+long rich = emps.stream().filter(e -> e.salary() > limit).count();
+System.out.println(rich);`, `2`, 'Reading an outside variable is fine'),
+WARN(`<p>Trying to <b>change</b> an outside variable inside a lambda does not compile:</p>
+<pre class="code">String name;
+emps.stream().forEach(e -&gt; name = e.name());   // ❌ error: must be final or effectively final</pre>
+<p>Don't push values <i>out</i> of a stream. Let the stream <b>return</b> the result, and use it afterwards. The lesson <a href="#learn/multi">Getting several values out</a> shows how.</p>`),
+REMEMBER([`A lambda is an instruction without a name: <code>(inputs) -&gt; result</code>.`,
+ `<code>() -&gt; ...</code> takes nothing and makes something (a <code>Supplier</code>).`,
+ `<code>Class::method</code> is a shorter way to write a lambda that only calls that method.`,
+ `Lambdas can read outside variables but never change them.`])
+]},
+
+{id:'intro', title:'What is a stream?', mins:8, topic:'basics',
+ intro:'The pipeline idea: source, steps, and one final operation. Why streams don\'t change your list.',
+ body:[
+`<h2>In plain words</h2>
+<p>Picture a <b>conveyor belt in a factory</b>. You put items on the belt (the <b>source</b>), they pass through stations that check or change them (the <b>intermediate operations</b>), and at the end a packing station puts the result in a box (the <b>terminal operation</b>).</p>
+<p>The belt only starts moving when the packing station is switched on. Until you call a terminal operation, nothing happens at all.</p>
+<pre class="code">emps.stream()            // 1. SOURCE: put the items on the belt
+    .filter(...)         // 2. INTERMEDIATE: zero or more stations,
+    .map(...)            //    each one gives back a new stream
+    .toList();           // 3. TERMINAL: exactly one; runs the belt, gives the result</pre>
+<h2>Loop vs stream</h2>
+<p>A loop says <i>how</i> to do it, step by step. A stream says <i>what</i> you want. Both give the same answer:</p>`,
+X(R`// the old way: a loop
+List<String> result = new ArrayList<>();
+for (Employee e : emps) {
+    if (e.city().equals("Bangalore")) {
+        result.add(e.name());
+    }
+}
+System.out.println(result);
+
+// the stream way
+List<String> result2 = emps.stream()
+        .filter(e -> e.city().equals("Bangalore"))
+        .map(Employee::name)
+        .toList();
+System.out.println(result2);`, `[Asha, John, Karan]
+[Asha, John, Karan]`, 'Same result, two styles'),
+`<h2>Four facts about streams</h2>
+<div class="tblwrap"><table><tr><th>Fact</th><th>What it means for you</th></tr>
+<tr><td><b>Doesn't change the source</b></td><td><code>map</code> gives you new values; your original list stays as it was.</td></tr>
+<tr><td><b>Doesn't store data</b></td><td>A stream is the belt, not a warehouse. To keep the result, collect it.</td></tr>
+<tr><td><b>Lazy</b></td><td>Nothing runs until the terminal operation. See <a href="#learn/run">How streams really run</a>.</td></tr>
+<tr><td><b>Single use</b></td><td>Once the terminal operation has run, that stream is finished. Make a new one with <code>.stream()</code>.</td></tr></table></div>`,
+X(R`List<Integer> doubled = nums.stream().map(n -> n * 2).toList();
+System.out.println(nums);       // unchanged
+System.out.println(doubled);`, `[5, 3, 8, 1, 9, 2, 8, 7, 3, 10]
+[10, 6, 16, 2, 18, 4, 16, 14, 6, 20]`, 'The source list is not changed'),
+`<h2>Ways to make a stream</h2>`,
+X(R`System.out.println(Stream.of("a", "b", "c").toList());              // from values
+System.out.println(Arrays.stream(new int[]{1, 2, 3}).sum());          // from an array
+System.out.println(IntStream.range(0, 5).boxed().toList());           // 0 to 4
+System.out.println(IntStream.rangeClosed(1, 5).boxed().toList());     // 1 to 5
+System.out.println("hi".chars().boxed().toList());                    // characters as numbers
+System.out.println(Stream.iterate(1, n -> n * 3).limit(4).toList());  // 1, then keep multiplying`, `[a, b, c]
+6
+[0, 1, 2, 3, 4]
+[1, 2, 3, 4, 5]
+[104, 105]
+[1, 3, 9, 27]`, 'Creating streams'),
+TIP(`<p><code>"hi".chars()</code> gives the character <b>codes</b> (h = 104, i = 105), not letters. To get letters back, use <code>.mapToObj(c -&gt; (char) c)</code>, covered in the flatMap lesson.</p>`),
+REMEMBER([`Source → intermediate operations → <b>one</b> terminal operation.`,
+ `Intermediate operations return a stream; the terminal operation returns the result (a list, number, map, Optional…).`,
+ `Streams never change the original collection, and can be used only once.`])
+]},
+
+{id:'basics', title:'filter and map', mins:10, topic:'basics',
+ intro:'The two operations you will use in almost every stream: keep some items, change every item.',
+ body:[
+`<h2>In plain words</h2>
+<div class="tblwrap"><table><tr><th></th><th><code>filter</code></th><th><code>map</code></th></tr>
+<tr><td>Picture</td><td>a guard at a door: only items that pass the check get through</td><td>a translator: every item goes in, a changed item comes out</td></tr>
+<tr><td>Takes</td><td>a yes/no check (<code>Predicate</code>)</td><td>a "turn it into" rule (<code>Function</code>)</td></tr>
+<tr><td>Number of items</td><td>same or fewer</td><td>always the same</td></tr>
+<tr><td>Type of items</td><td>stays the same</td><td>can change (Employee → String)</td></tr></table></div>`,
+X(R`System.out.println(nums.stream().filter(n -> n > 5).toList());      // keep the big ones
+System.out.println(nums.stream().map(n -> n * 10).toList());        // change every one
+System.out.println(words.stream().map(String::length).toList());    // String → Integer`, `[8, 9, 8, 7, 10]
+[50, 30, 80, 10, 90, 20, 80, 70, 30, 100]
+[5, 6, 6, 4, 3, 5, 6, 4, 5]`, 'filter keeps, map changes'),
+`<h2>Order matters</h2>
+<p>Each step only sees what the step before it handed over. Filter while you still have the full employee, then map to what you need:</p>`,
+X(R`List<String> names = emps.stream()
+        .filter(e -> e.salary() > 90000)          // still Employees here
+        .map(e -> e.name().toUpperCase())         // now Strings
+        .toList();
+System.out.println(names);`, `[ASHA, RAVI, KARAN, ARJUN]`, 'Filter first, then map'),
+WARN(`<p>Mapping first and filtering on a field you no longer have:</p>
+<pre class="code">emps.stream()
+    .map(Employee::name)                   // now each item is a String
+    .filter(e -&gt; e.salary() &gt; 90000)       // ❌ a String has no salary()</pre>`),
+`<h2>Two conditions</h2>
+<p>Use <code>&amp;&amp;</code> inside one filter, or chain two filters. Both are fine; two filters can be easier to read.</p>
+<pre class="code">.filter(e -&gt; e.dept().equals("Sales") &amp;&amp; e.age() &lt; 30)
+.filter(e -&gt; e.dept().equals("Sales")).filter(e -&gt; e.age() &lt; 30)</pre>
+<h2>forEach: do something with each item</h2>
+<p><code>forEach</code> is a terminal operation for <b>side effects</b> like printing. It returns nothing.</p>`,
+X(R`emps.stream()
+        .filter(e -> e.dept().equals("HR"))
+        .forEach(e -> System.out.println(e.name() + " earns " + e.salary()));`, `Meena earns 60000.0
+Divya earns 58000.0`, 'Printing with forEach'),
+TIP(`<p>Use <code>forEach</code> to print. Don't use it to fill a list you created outside the stream; collect instead (<code>toList()</code>).</p>`),
+REMEMBER([`<code>filter</code> = keep only items that pass a yes/no check.`,
+ `<code>map</code> = turn every item into something else; same count, type may change.`,
+ `Filter while you still have the fields you need, then map.`])
+]},
+
+{id:'slice', title:'limit, skip and distinct', mins:6, topic:'slice',
+ intro:'Take the first few, throw away the first few, remove duplicates. Plus the paging formula.',
+ body:[
+`<h2>In plain words</h2>
+<ul><li><code>limit(n)</code>: "only the first n, then stop"</li>
+<li><code>skip(n)</code>: "throw away the first n, keep the rest"</li>
+<li><code>distinct()</code>: "remove duplicates, keeping the first one seen" (uses <code>equals</code>)</li></ul>`,
+X(R`System.out.println(nums.stream().limit(4).toList());
+System.out.println(nums.stream().skip(7).toList());
+System.out.println(nums.stream().distinct().toList());`, `[5, 3, 8, 1]
+[7, 3, 10]
+[5, 3, 8, 1, 9, 2, 7, 10]`),
+`<h2>Where you put them changes the answer</h2>`,
+X(R`System.out.println(nums.stream().filter(n -> n > 4).limit(2).toList());   // first 2 big numbers
+System.out.println(nums.stream().limit(2).filter(n -> n > 4).toList());   // big numbers among the first 2`, `[5, 8]
+[5]`, 'filter → limit vs limit → filter'),
+`<h2>Paging: <code>skip((page - 1) * size).limit(size)</code></h2>
+<p>Like a book: to read page 3, first flip past pages 1 and 2. <code>page - 1</code> is how many pages come before; times <code>size</code> turns that into items to skip; <code>limit(size)</code> takes one page. Page 1 skips nothing: <code>(1 - 1) * 3 = 0</code>.</p>`,
+X(R`int page = 3, size = 3;
+System.out.println(emps.stream()
+        .skip((page - 1) * size)
+        .limit(size)
+        .map(Employee::name)
+        .toList());`, `[Divya, Arjun]`, 'Page 3 of 3-per-page (only 2 left)'),
+TIP(`<p><code>limit</code> is what makes endless streams safe: <code>Stream.iterate(1, n -&gt; n + 1).limit(5)</code> gives <code>[1, 2, 3, 4, 5]</code> and stops.</p>`),
+REMEMBER([`<code>limit</code> stops early, so later items are never even looked at.`,
+ `<code>distinct</code> relies on <code>equals</code>/<code>hashCode</code> (records and Strings have them).`,
+ `Paging = <code>skip((page - 1) * size).limit(size)</code>.`])
+]},
+
+{id:'terminal', title:'Counting, matching, finding, max and min', mins:12, topic:'terminal',
+ intro:'Terminal operations that answer one question: how many, is there any, which one is first, which is biggest.',
+ body:[
+`<h2>Yes/no and how many</h2>
+<div class="tblwrap"><table><tr><th>Operation</th><th>Answers</th><th>Returns</th></tr>
+<tr><td><code>count()</code></td><td>how many items?</td><td><code>long</code></td></tr>
+<tr><td><code>anyMatch(check)</code></td><td>does <b>at least one</b> pass?</td><td><code>boolean</code></td></tr>
+<tr><td><code>allMatch(check)</code></td><td>do <b>all</b> pass?</td><td><code>boolean</code></td></tr>
+<tr><td><code>noneMatch(check)</code></td><td>does <b>none</b> pass?</td><td><code>boolean</code></td></tr></table></div>`,
+X(R`System.out.println(emps.stream().filter(e -> e.city().equals("Mumbai")).count());
+System.out.println(emps.stream().anyMatch(e -> e.age() > 40));
+System.out.println(emps.stream().allMatch(e -> e.salary() > 50000));
+System.out.println(emps.stream().noneMatch(e -> e.city().equals("Delhi")));`, `2
+true
+true
+true`),
+WARN(`<p>On an <b>empty</b> stream, <code>allMatch</code> is <code>true</code> and <code>anyMatch</code> is <code>false</code>. "Everyone in an empty room is over 100" is true, because there is nobody to break the rule. Interviewers like this one.</p>`),
+X(R`System.out.println(Stream.<Integer>empty().allMatch(n -> n > 100));
+System.out.println(Stream.<Integer>empty().anyMatch(n -> n > 100));`, `true
+false`, 'Empty-stream surprise'),
+`<h2>findFirst: the first one that passes</h2>
+<p><code>findFirst()</code> returns an <b>Optional</b>, a box that may be empty, because maybe nothing passed. Take the value out with <code>orElse</code> or <code>orElseThrow</code>. <code>findAny()</code> is the same but may return any item; it's faster in parallel streams.</p>`,
+X(R`Optional<Employee> first = emps.stream().filter(e -> e.age() < 25).findFirst();
+System.out.println(first.map(Employee::name).orElse("nobody"));`, `Divya`),
+`<h2>max and min: a referee with a rulebook</h2>
+<p><code>max</code> is like a referee running a knockout tournament: it compares two items, keeps the winner, compares it with the next, and so on. The referee needs a <b>rulebook</b> that says which of two items is bigger: a <code>Comparator</code>. You pass the rule, never the values; the stream feeds the items in as <code>a</code> and <code>b</code>.</p>`,
+X(R`System.out.println(nums.stream().max(Integer::compare).orElseThrow());
+System.out.println(nums.stream().min(Comparator.naturalOrder()).orElseThrow());
+
+Employee richest = emps.stream()
+        .max(Comparator.comparingDouble(Employee::salary))
+        .orElseThrow();
+System.out.println(richest.name() + " " + richest.salary());`, `10
+1
+Karan 150000.0`, 'max and min'),
+`<div class="tblwrap"><table><tr><th>Items</th><th>Rule to pass</th></tr>
+<tr><td>Integers / Strings</td><td><code>Integer::compare</code>, <code>Comparator.naturalOrder()</code>, <code>Comparator.reverseOrder()</code> (gives the opposite)</td></tr>
+<tr><td>Objects by an <code>int</code> field</td><td><code>Comparator.comparingInt(Employee::age)</code></td></tr>
+<tr><td>Objects by a <code>double</code> field</td><td><code>Comparator.comparingDouble(Employee::salary)</code></td></tr>
+<tr><td>Objects by a <code>String</code> field</td><td><code>Comparator.comparing(Employee::name)</code></td></tr></table></div>`,
+WARN(`<p>Avoid the comparator <code>(a, b) -&gt; a - b</code>. With very big or very negative numbers, <code>a - b</code> overflows and gives the wrong sign. <code>Integer.compare(a, b)</code> never does.</p>`),
+REMEMBER([`<code>count</code> → long; the <code>Match</code> methods → boolean; <code>findFirst</code>, <code>max</code>, <code>min</code> → Optional.`,
+ `<code>max</code>/<code>min</code> need a Comparator: the rule for comparing two items.`,
+ `For objects, say which field: <code>comparingInt</code>, <code>comparingDouble</code>, <code>comparing</code>.`])
+]},
+
+{id:'opt', title:'Optional: the box that may be empty', mins:9, topic:'opt',
+ intro:'Why findFirst and max give you a box, and every safe way to get the value out.',
+ body:[
+`<h2>In plain words</h2>
+<p>When an operation might find nothing (<code>findFirst</code>, <code>max</code>, <code>min</code>, one-argument <code>reduce</code>), Java doesn't return <code>null</code>. It returns an <b>Optional</b>: a box that either holds one value or is empty. The box forces you to decide what happens when there's nothing, so you don't get a <code>NullPointerException</code> later.</p>`,
+X(R`Optional<String> full = Optional.of("Asha");
+Optional<String> empty = Optional.empty();
+
+System.out.println(full);
+System.out.println(empty);
+System.out.println(full.orElse("nobody"));
+System.out.println(empty.orElse("nobody"));
+System.out.println(full.map(String::length).orElse(0));
+System.out.println(empty.isPresent() + " " + empty.isEmpty());`, `Optional[Asha]
+Optional.empty
+Asha
+nobody
+4
+false true`, 'Full box and empty box'),
+WARN(`<p>Printing the box instead of the value. <code>String.valueOf(optional)</code> or <code>optional.toString()</code> prints <code>Optional[Meena]</code>, not <code>Meena</code>. Take the value out first with <code>orElse</code> / <code>orElseThrow</code>.</p>`),
+`<h2>Getting the value out</h2>
+<div class="tblwrap"><table><tr><th>Method</th><th>If there is a value</th><th>If the box is empty</th></tr>
+<tr><td><code>orElse(x)</code></td><td>the value</td><td><code>x</code> (x is always computed, even when not needed)</td></tr>
+<tr><td><code>orElseGet(() -&gt; x)</code></td><td>the value</td><td>runs the supplier and gives its result (computed only when needed)</td></tr>
+<tr><td><code>orElseThrow()</code></td><td>the value</td><td>throws <code>NoSuchElementException</code></td></tr>
+<tr><td><code>orElseThrow(() -&gt; new X(...))</code></td><td>the value</td><td>throws your exception</td></tr>
+<tr><td><code>ifPresent(e -&gt; ...)</code></td><td>runs your code</td><td>does nothing</td></tr>
+<tr><td><code>ifPresentOrElse(e -&gt; ..., () -&gt; ...)</code></td><td>runs the first</td><td>runs the second</td></tr>
+<tr><td><code>get()</code></td><td>the value</td><td>throws; avoid unless you just checked</td></tr></table></div>`,
+X(R`emps.stream()
+        .filter(e -> e.dept().equals("Legal"))
+        .findFirst()
+        .ifPresentOrElse(
+                e -> System.out.println("Found " + e.name()),
+                () -> System.out.println("No one in Legal"));`, `No one in Legal`, 'Handling both cases'),
+`<h2>Working inside the box</h2>
+<p><code>map</code>, <code>filter</code> and <code>flatMap</code> work on the value inside the box and keep it boxed. If the box is empty they do nothing, so you can chain safely and decide only at the end.</p>`,
+X(R`String city = emps.stream()
+        .filter(e -> e.name().startsWith("P"))
+        .findFirst()
+        .map(Employee::city)          // still in the box
+        .map(String::toUpperCase)     // still in the box
+        .orElse("UNKNOWN");           // out of the box
+System.out.println(city);
+
+String maybe = null;
+System.out.println(Optional.ofNullable(maybe).orElse("was null"));   // Optional.of(null) would throw`, `MUMBAI
+was null`, 'Chaining and ofNullable'),
+REMEMBER([`Optional = a box with one value or nothing.`,
+ `Take the value out with <code>orElse</code>, <code>orElseGet</code> or <code>orElseThrow</code>; don't print the box.`,
+ `<code>orElse</code> always computes its argument; <code>orElseGet</code> only when the box is empty.`,
+ `<code>Optional.of(null)</code> throws; <code>Optional.ofNullable(null)</code> gives an empty box.`])
+]},
+
+{id:'reduce', title:'reduce: squeeze many values into one', mins:12, topic:'reduce',
+ intro:'The snowball: a start value, a rule to add the next item, and (sometimes) a joiner.',
+ body:[
+`<h2>In plain words</h2>
+<p>Think of a <b>snowball rolling downhill</b>. It starts small and picks up each item it rolls over. At the bottom you have one big ball. <code>reduce</code> does that: <b>start value + a rule that combines the result so far with the next item</b>.</p>
+<pre class="code">reduce(start, (soFar, next) -&gt; combine)
+
+nums = [5, 3, 8, ...]   with   reduce(0, (a, b) -&gt; a + b)
+  0 + 5 = 5  →  5 + 3 = 8  →  8 + 8 = 16  →  ...  →  56</pre>
+<p>Each answer becomes the new <code>a</code> for the next step.</p>
+<h2>The start value must change nothing (the identity)</h2>
+<div class="tblwrap"><table><tr><th>Combining by</th><th>Start with</th><th>Because</th></tr>
+<tr><td>adding</td><td><code>0</code></td><td>x + 0 = x</td></tr>
+<tr><td>multiplying</td><td><code>1</code></td><td>x × 1 = x (start with 0 and everything becomes 0)</td></tr>
+<tr><td>joining strings</td><td><code>""</code></td><td>"ab" + "" = "ab"</td></tr></table></div>`,
+X(R`int sum = nums.stream().reduce(0, (a, b) -> a + b);
+int product = Stream.of(1, 2, 3, 4).reduce(1, (a, b) -> a * b);
+String joined = Stream.of("a", "b", "c").reduce("", (a, b) -> a + b);
+System.out.println(sum + " " + product + " " + joined);`, `56 24 abc`, 'Three identities'),
+`<h2>No start value → you get an Optional</h2>
+<p>Without a start value, <code>reduce</code> starts from the first item. If the stream is empty there's no first item and no answer, so it gives you a box that may be empty.</p>`,
+X(R`Optional<Integer> biggest = nums.stream().reduce((a, b) -> a > b ? a : b);
+System.out.println(biggest);
+System.out.println(biggest.orElseThrow());
+System.out.println(Stream.<Integer>empty().reduce(Integer::sum));`, `Optional[10]
+10
+Optional.empty`, 'reduce without a start value'),
+`<h2>The three-part form: when the result is a different type</h2>
+<p>Items are <code>Employee</code>, the result is a number. The two-part form needs everything to be the same type, so you need three parts:</p>
+<pre class="code">reduce( START,  RULE (total, item) -&gt; newTotal,  JOINER (total1, total2) -&gt; total )</pre>
+<p>Watch the names: in the RULE, the first input is the <b>running total</b> (a number), and only the second is the employee. The JOINER combines two partial totals; Java only uses it for parallel streams, but requires it anyway because the same code must work both ways.</p>`,
+X(R`int letters = emps.stream()
+        .reduce(0,
+                (total, e) -> total + e.name().length(),   // add one employee's name length
+                Integer::sum);                            // join two partial totals
+System.out.println(letters);`, `37`, 'Total letters in all names'),
+TIP(`<p>Real code usually has a shortcut: <code>mapToInt(...).sum()</code>, <code>max(...)</code>, <code>Collectors.joining()</code>. Learn <code>reduce</code> because it's how those work underneath, and because interviewers ask about it.</p>`),
+REMEMBER([`<code>reduce(start, (soFar, next) -&gt; combine)</code> → one value.`,
+ `The start value must change nothing: 0 for +, 1 for ×, "" for strings.`,
+ `No start value → Optional.`,
+ `Result type differs from the items → three parts: start, rule, joiner.`])
+]},
+
+{id:'sort', title:'Sorting and comparators', mins:12, topic:'sort',
+ intro:'Natural order, your own order, reverse order, and tie-breakers.',
+ body:[
+`<h2>In plain words</h2>
+<p>Sorting is asking people to stand in a line. You must tell them the rule: "shortest first", "oldest first". <code>sorted()</code> uses the normal rule (numbers small → big, words A → Z). <code>sorted(rule)</code> uses yours.</p>`,
+X(R`System.out.println(nums.stream().sorted().toList());
+System.out.println(nums.stream().sorted(Comparator.reverseOrder()).toList());
+System.out.println(words.stream().sorted().toList());`, `[1, 2, 3, 3, 5, 7, 8, 8, 9, 10]
+[10, 9, 8, 8, 7, 5, 3, 3, 2, 1]
+[apple, apple, banana, banana, cherry, date, fig, grape, kiwi]`, 'Numbers and words'),
+`<h2>Objects: say which field</h2>
+<p>Java doesn't know what "smaller employee" means. <code>Comparator.comparing(Employee::age)</code> reads as "compare employees by their age".</p>`,
+X(R`System.out.println(emps.stream()
+        .sorted(Comparator.comparingInt(Employee::age))
+        .map(e -> e.name() + " " + e.age())
+        .toList());
+
+System.out.println(emps.stream()
+        .sorted(Comparator.comparingDouble(Employee::salary).reversed())
+        .map(Employee::name)
+        .toList());`, `[Divya 23, John 26, Asha 29, Priya 31, Ravi 35, Arjun 38, Meena 41, Karan 45]
+[Karan, Asha, Arjun, Ravi, Priya, John, Meena, Divya]`, 'By age; by salary, highest first'),
+`<div class="tblwrap"><table><tr><th>For</th><th>Small → big</th><th>Big → small</th></tr>
+<tr><td>numbers, words</td><td><code>sorted()</code></td><td><code>sorted(Comparator.reverseOrder())</code></td></tr>
+<tr><td>objects</td><td><code>sorted(comparing(...))</code></td><td><code>sorted(comparing(...).reversed())</code></td></tr></table></div>
+<h2>Tie-breaker: thenComparing</h2>
+<p>When two items are equal on the first rule, the second rule decides. Like a contact list sorted by surname, then first name.</p>`,
+X(R`System.out.println(emps.stream()
+        .sorted(Comparator.comparing(Employee::city).thenComparing(Employee::name))
+        .map(e -> e.city() + ":" + e.name())
+        .toList());`, `[Bangalore:Asha, Bangalore:John, Bangalore:Karan, Chennai:Meena, Hyderabad:Divya, Hyderabad:Ravi, Mumbai:Arjun, Mumbai:Priya]`, 'City, then name'),
+`<h2>Top N = sort, then limit</h2>`,
+X(R`System.out.println(emps.stream()
+        .sorted(Comparator.comparingInt(Employee::age))
+        .limit(3)
+        .map(Employee::name)
+        .toList());
+
+System.out.println(words.stream().sorted(Comparator.comparing(String::length)).toList());`, `[Divya, John, Asha]
+[fig, date, kiwi, apple, grape, apple, banana, cherry, banana]`, '3 youngest; words by length'),
+TIP(`<p>Sorting is <b>stable</b>: items that are equal under your rule keep their original order. That's why <code>date</code> stays before <code>kiwi</code> above.</p>`),
+WARN(`<p><b>1.</b> <code>.reversed()</code> at the end of a chain reverses <i>every</i> rule. To reverse only the second one: <code>thenComparing(Employee::salary, Comparator.reverseOrder())</code>.</p>
+<p><b>2.</b> <code>Comparator.comparing(e -&gt; e.age()).reversed()</code> doesn't compile: with <code>.reversed()</code> added, Java can't tell what <code>e</code> is and treats it as an <code>Object</code>. Use <code>Employee::age</code>, or write the type: <code>(Employee e) -&gt; e.age()</code>.</p>`),
+REMEMBER([`Natural order: <code>sorted()</code>. Your rule: <code>sorted(Comparator...)</code>.`,
+ `Pick by field type: <code>comparingInt</code>, <code>comparingDouble</code>, <code>comparing</code>.`,
+ `Reverse: <code>reverseOrder()</code> for simple values, <code>.reversed()</code> for a comparator.`,
+ `Ties: <code>thenComparing</code>. Top N: <code>sorted</code> then <code>limit</code>.`])
+]},
+
+{id:'collect', title:'Collectors: building the result', mins:15, topic:'collect',
+ intro:'Lists, sets, strings, numbers and maps out of a stream, and what a collector really is.',
+ body:[
+`<h2>In plain words</h2>
+<p><code>collect(...)</code> is the packing station. A <b>collector</b> says what box to pack into and how. Every collector, however fancy, is three things:</p>
+<ol><li><b>make an empty box</b> (an empty list, 0, an empty map…)</li>
+<li><b>put one item in</b> (add to the list, add to the total…)</li>
+<li><b>merge two boxes</b> (only used by parallel streams)</li></ol>
+<p>That's the same START + RULE + JOINER as three-part <code>reduce</code>. You can even write it out yourself:</p>`,
+X(R`ArrayList<String> list = emps.stream()
+        .map(Employee::name)
+        .collect(ArrayList::new, ArrayList::add, ArrayList::addAll);   // box, put in, merge
+System.out.println(list);`, `[Asha, Ravi, Meena, John, Priya, Karan, Divya, Arjun]`, 'What toList() does underneath'),
+`<h2>Lists, sets and strings</h2>`,
+X(R`System.out.println(words.stream().collect(Collectors.toSet()).size());           // HashSet: no order
+TreeSet<String> sortedSet = words.stream().collect(Collectors.toCollection(TreeSet::new));
+System.out.println(sortedSet);                                                   // sorted set
+System.out.println(emps.stream().map(Employee::name).collect(Collectors.joining(" | ")));
+System.out.println(emps.stream().map(Employee::city).distinct()
+        .collect(Collectors.joining(", ", "Cities: ", ".")));`, `7
+[apple, banana, cherry, date, fig, grape, kiwi]
+Asha | Ravi | Meena | John | Priya | Karan | Divya | Arjun
+Cities: Bangalore, Hyderabad, Chennai, Mumbai.`),
+TIP(`<p><code>Stream.toList()</code> (Java 16+) gives a list you <b>can't</b> change. <code>Collectors.toList()</code> gives one you can (an <code>ArrayList</code> in practice). Same printout, different behaviour if you call <code>add</code> later.</p>`),
+`<h2>Numbers</h2>`,
+X(R`System.out.println(emps.stream().collect(Collectors.counting()));
+System.out.println(emps.stream().collect(Collectors.summingInt(Employee::age)));
+System.out.println(emps.stream().collect(Collectors.averagingInt(Employee::age)));
+System.out.println(emps.stream().collect(Collectors.summarizingInt(Employee::age)));`, `8
+268
+33.5
+IntSummaryStatistics{count=8, sum=268, min=23, average=33.500000, max=45}`, 'count, sum, average, all five in one pass'),
+`<h2>toMap: two questions about each item</h2>
+<p>For every item, <code>toMap</code> asks: <b>what's its key?</b> and <b>what's its value?</b> You answer each with a small function that takes <b>one item</b>. For employees you pick fields (<code>Employee::name</code>); for words the word itself is the key (<code>w -&gt; w</code>).</p>
+<div class="tblwrap"><table><tr><th>Arguments</th><th>Form</th><th>Use when</th></tr>
+<tr><td>2</td><td><code>toMap(key, value)</code></td><td>keys are unique (otherwise: <code>IllegalStateException: Duplicate key</code>)</td></tr>
+<tr><td>3</td><td><code>toMap(key, value, merge)</code></td><td>keys can repeat; merge says how to combine (<code>Integer::sum</code>, <code>(a, b) -&gt; a</code>)</td></tr>
+<tr><td>4</td><td><code>toMap(key, value, merge, TreeMap::new)</code></td><td>you also choose the map (sorted, or <code>LinkedHashMap</code> for arrival order)</td></tr></table></div>`,
+X(R`Map<String, String> cityOf = emps.stream()
+        .collect(Collectors.toMap(Employee::name, Employee::city));
+System.out.println(cityOf.get("Priya"));
+
+Map<String, Integer> peoplePerCity = emps.stream()
+        .collect(Collectors.toMap(Employee::city, e -> 1, Integer::sum, TreeMap::new));
+System.out.println(peoplePerCity);`, `Mumbai
+{Bangalore=3, Chennai=1, Hyderabad=2, Mumbai=2}`, 'toMap with 2 and 4 arguments'),
+WARN(`<p><code>toMap</code> wants <b>functions</b> for the key and value, things that take one item. A <b>collector</b> like <code>Collectors.counting()</code> can't go there; collectors work on groups and belong in <code>groupingBy</code> (next lesson).</p>`),
+REMEMBER([`Every collector = empty box + put one item in + merge two boxes.`,
+ `<code>toSet()</code> has no order; use <code>toCollection(TreeSet::new)</code> or <code>LinkedHashSet::new</code> for order.`,
+ `<code>toMap(key, value, merge, mapType)</code>: max 4 arguments, in that order.`,
+ `Default maps are <code>HashMap</code>: print order is not guaranteed.`])
+]},
+
+{id:'group', title:'Grouping and partitioning', mins:14, topic:'group',
+ intro:'Sort items into labelled baskets, then count, sum, list or average each basket.',
+ body:[
+`<h2>In plain words</h2>
+<p>Imagine sorting post into pigeonholes, one per city. <code>groupingBy(Employee::city)</code> reads each item's label (its city) and drops it into that hole. The result is a <code>Map</code>: label → list of items.</p>`,
+X(R`Map<String, List<Employee>> byCity = emps.stream()
+        .collect(Collectors.groupingBy(Employee::city));
+System.out.println(byCity.keySet().stream().sorted().toList());
+System.out.println(byCity.get("Mumbai").stream().map(Employee::name).toList());`, `[Bangalore, Chennai, Hyderabad, Mumbai]
+[Priya, Arjun]`, 'Groups of employees'),
+`<h2>What goes in each basket: the downstream collector</h2>
+<p>A second argument says what to do with each group instead of keeping the whole list. The middle argument, if you give three, is the kind of map: <code>TreeMap::new</code> for sorted keys.</p>
+<pre class="code">groupingBy( label,  [mapType],  whatToDoWithEachGroup )</pre>`,
+X(R`Map<String, Long> count = emps.stream()
+        .collect(Collectors.groupingBy(Employee::city, TreeMap::new, Collectors.counting()));
+System.out.println(count);
+
+Map<String, String> names = emps.stream()
+        .collect(Collectors.groupingBy(Employee::city, TreeMap::new,
+                Collectors.mapping(Employee::name, Collectors.joining("/"))));
+System.out.println(names);
+
+Map<String, Double> avgAge = emps.stream()
+        .collect(Collectors.groupingBy(Employee::city, TreeMap::new, Collectors.averagingInt(Employee::age)));
+System.out.println(avgAge);`, `{Bangalore=3, Chennai=1, Hyderabad=2, Mumbai=2}
+{Bangalore=Asha/John/Karan, Chennai=Meena, Hyderabad=Ravi/Divya, Mumbai=Priya/Arjun}
+{Bangalore=33.333333333333336, Chennai=41.0, Hyderabad=29.0, Mumbai=34.5}`, 'Count, names, average per city'),
+`<div class="tblwrap"><table><tr><th>I want per group…</th><th>Downstream collector</th></tr>
+<tr><td>how many</td><td><code>counting()</code></td></tr>
+<tr><td>a list of one field</td><td><code>mapping(Employee::name, toList())</code></td></tr>
+<tr><td>sum / average</td><td><code>summingDouble(...)</code>, <code>averagingDouble(...)</code></td></tr>
+<tr><td>the biggest item</td><td><code>maxBy(comparator)</code> (gives an Optional; wrap with <code>collectingAndThen</code>)</td></tr>
+<tr><td>only some items, keeping empty groups</td><td><code>filtering(check, toList())</code></td></tr>
+<tr><td>groups inside groups</td><td>another <code>groupingBy(...)</code></td></tr></table></div>
+<h2>The label can be anything you calculate</h2>`,
+X(R`Map<String, List<String>> bands = emps.stream().collect(Collectors.groupingBy(
+        e -> e.age() < 30 ? "20s" : e.age() < 40 ? "30s" : "40s",
+        TreeMap::new,
+        Collectors.mapping(Employee::name, Collectors.toList())));
+System.out.println(bands);`, `{20s=[Asha, John, Divya], 30s=[Ravi, Priya, Arjun], 40s=[Meena, Karan]}`, 'Grouping by age band'),
+`<h2>partitioningBy: exactly two baskets</h2>
+<p>When the label is just yes/no, use <code>partitioningBy(check)</code>. You always get both <code>false</code> and <code>true</code> keys, even if one list is empty.</p>`,
+X(R`System.out.println(emps.stream().collect(Collectors.partitioningBy(
+        e -> e.age() >= 35,
+        Collectors.mapping(Employee::name, Collectors.toList()))));`, `{false=[Asha, John, Priya, Divya], true=[Ravi, Meena, Karan, Arjun]}`, '35 and over, or not'),
+TIP(`<p>Notice that each result above is stored in a variable before printing. Writing <code>System.out.println(emps.stream().collect(groupingBy(..., TreeMap::new, ...)))</code> in one line often <b>doesn't compile</b> ("method println cannot be applied to given types"): with <code>TreeMap::new</code> inside, Java can't work out the result type from <code>println</code>. A variable with a declared type fixes it.</p>`),
+TIP(`<p><b>Frequency</b> (how many times each thing appears) is <code>groupingBy(Function.identity(), counting())</code>. <code>toMap(w -&gt; w, w -&gt; 1, Integer::sum)</code> also works, but interviewers expect the <code>groupingBy</code> version.</p>`),
+REMEMBER([`<code>groupingBy(label)</code> → Map of label → list.`,
+ `Add a downstream collector to count, sum, list a field, or find the max per group.`,
+ `<code>TreeMap::new</code> as the middle argument → sorted keys.`,
+ `Two groups only → <code>partitioningBy</code>.`])
+]},
+
+{id:'flat', title:'flatMap: flatten nested things', mins:8, topic:'flat',
+ intro:'Turn each item into several, and pour them all into one stream.',
+ body:[
+`<h2>In plain words</h2>
+<p>You have several boxes of chocolates and want them all on one tray. <code>map</code> would give you a tray of <b>boxes</b>. <code>flatMap</code> opens every box and pours the chocolates onto one tray.</p>
+<p>The rule you give <code>flatMap</code> must return a <b>stream</b> for each item. <code>flatMap</code> then joins those little streams into one.</p>`,
+X(R`List<List<String>> teams = List.of(List.of("Asha", "Ravi"), List.of("Meena"), List.of("John", "Priya", "Karan"));
+System.out.println(teams.stream().map(List::size).toList());          // map: one result per box
+System.out.println(teams.stream().flatMap(List::stream).toList());    // flatMap: everything in one stream`, `[2, 1, 3]
+[Asha, Ravi, Meena, John, Priya, Karan]`, 'Lists of lists'),
+`<h2>Splitting text into words and letters</h2>`,
+X(R`List<String> lines = List.of("java streams", "are fun", "java is fun");
+System.out.println(lines.stream().flatMap(l -> Arrays.stream(l.split(" "))).toList());
+System.out.println(lines.stream().flatMap(l -> Arrays.stream(l.split(" "))).distinct().count());
+System.out.println(Stream.of("ab", "cd").flatMap(w -> w.chars().mapToObj(c -> (char) c)).toList());`, `[java, streams, are, fun, java, is, fun]
+5
+[a, b, c, d]`, 'Words, distinct words, letters'),
+WARN(`<p>Using <code>map</code> with <code>split</code>: <code>lines.stream().map(l -&gt; l.split(" "))</code> gives a stream of <b>arrays</b>, and printing one shows something like <code>[Ljava.lang.String;@1b6d3586</code>. If your rule returns many things for one item, you want <code>flatMap</code>.</p>`),
+REMEMBER([`<code>map</code>: one in → one out. <code>flatMap</code>: one in → many out, all joined.`,
+ `The <code>flatMap</code> rule must return a Stream (<code>List::stream</code>, <code>Arrays.stream(...)</code>, <code>chars().mapToObj(...)</code>).`])
+]},
+
+{id:'prim', title:'Primitive streams: IntStream and friends', mins:8, topic:'prim',
+ intro:'Number streams with built-in sum, average and max, and how to move in and out of them.',
+ body:[
+`<h2>In plain words</h2>
+<p><code>Stream&lt;Integer&gt;</code> holds <b>objects</b> (boxed numbers). <code>IntStream</code>, <code>LongStream</code> and <code>DoubleStream</code> hold <b>plain numbers</b>: faster, and they come with <code>sum()</code>, <code>average()</code>, <code>max()</code>, <code>min()</code> and <code>summaryStatistics()</code> built in, so no comparator is needed.</p>`,
+X(R`System.out.println(IntStream.rangeClosed(1, 5).sum());
+System.out.println(nums.stream().mapToInt(Integer::intValue).max().getAsInt());
+System.out.println(emps.stream().mapToDouble(Employee::salary).average().orElse(0));
+System.out.println(emps.stream().mapToInt(Employee::age).summaryStatistics());`, `15
+10
+91750.0
+IntSummaryStatistics{count=8, sum=268, min=23, average=33.500000, max=45}`, 'Built-in number operations'),
+`<div class="tblwrap"><table><tr><th>Go…</th><th>Use</th></tr>
+<tr><td>objects → numbers</td><td><code>mapToInt</code>, <code>mapToDouble</code>, <code>mapToLong</code></td></tr>
+<tr><td>numbers → <code>Integer</code> objects</td><td><code>boxed()</code></td></tr>
+<tr><td>numbers → any object</td><td><code>mapToObj(i -&gt; ...)</code></td></tr></table></div>`,
+X(R`System.out.println(IntStream.rangeClosed(1, 5).map(i -> i * i).boxed().toList());
+System.out.println(IntStream.rangeClosed(1, 3).mapToObj(i -> "Item " + i).toList());`, `[1, 4, 9, 16, 25]
+[Item 1, Item 2, Item 3]`, 'Coming back to objects'),
+WARN(`<p><code>Stream.of(intArray)</code> makes a stream with <b>one</b> item: the whole array. Use <code>Arrays.stream(intArray)</code> to get an <code>IntStream</code> of its numbers.</p>`),
+X(R`int[] arr = {4, 5, 6};
+System.out.println(Stream.of(arr).count());
+System.out.println(Arrays.stream(arr).count());`, `1
+3`, 'The int[] trap'),
+REMEMBER([`<code>IntStream</code>/<code>DoubleStream</code>: <code>sum</code>, <code>average</code>, <code>max</code>, <code>min</code> with empty brackets.`,
+ `<code>average()</code> and <code>max()</code> return <code>OptionalDouble</code>/<code>OptionalInt</code>: use <code>getAsDouble()</code>, <code>getAsInt()</code> or <code>orElse</code>.`,
+ `<code>IntStream</code> has no <code>toList()</code>: call <code>boxed()</code> first.`])
+]},
+
+{id:'multi', title:'Getting several values out of one stream', mins:10, topic:'collect',
+ intro:'A stream returns one thing. Put everything you need into that one thing.',
+ body:[
+`<h2>In plain words</h2>
+<p>A stream gives back <b>one</b> result. To get several values, make that one result a <b>box with compartments</b>. Ask yourself: <i>"What one box can hold everything I need?"</i></p>
+<h2>Way 1: the item already holds the values: return the item</h2>`,
+X(R`Employee oldest = emps.stream()
+        .max(Comparator.comparingInt(Employee::age))
+        .orElseThrow();
+System.out.println(oldest.name() + " " + oldest.age() + " " + oldest.city());`, `Karan 45 Bangalore`, 'Name, age and city of one employee'),
+`<h2>Way 2: Java has a ready-made box</h2>
+<p><code>summarizingDouble</code> / <code>summaryStatistics()</code> give count, sum, min, max and average at once (see the Collectors lesson).</p>
+<h2>Way 3: two different results: <code>teeing</code></h2>
+<p>Sends every item to <b>two</b> collectors at once, then lets you combine both answers.</p>`,
+X(R`String result = emps.stream().collect(Collectors.teeing(
+        Collectors.counting(),
+        Collectors.averagingDouble(Employee::salary),
+        (count, avg) -> "count=" + count + ", avg=" + avg));
+System.out.println(result);`, `count=8, avg=91750.0`, 'Count and average in one pass'),
+`<h2>Way 4: no ready-made box: make one with a record</h2>`,
+X(R`record AgeRange(int youngest, int oldest) {}
+
+AgeRange r = emps.stream().reduce(
+        new AgeRange(Integer.MAX_VALUE, Integer.MIN_VALUE),                       // empty box
+        (box, e) -> new AgeRange(Math.min(box.youngest(), e.age()),
+                                 Math.max(box.oldest(), e.age())),               // put one in
+        (b1, b2) -> new AgeRange(Math.min(b1.youngest(), b2.youngest()),
+                                 Math.max(b1.oldest(), b2.oldest())));           // merge
+System.out.println(r);`, `AgeRange[youngest=23, oldest=45]`, 'Your own two-compartment box'),
+`<h2>Way 5: several values for every item: map each item into a box</h2>`,
+X(R`record NameCity(String name, String city) {}
+System.out.println(emps.stream().limit(3).map(e -> new NameCity(e.name(), e.city())).toList());
+System.out.println(emps.stream().limit(3).map(e -> e.name() + "@" + e.city()).toList());`, `[NameCity[name=Asha, city=Bangalore], NameCity[name=Ravi, city=Hyderabad], NameCity[name=Meena, city=Chennai]]
+[Asha@Bangalore, Ravi@Hyderabad, Meena@Chennai]`, 'A record or a String per item'),
+`<div class="tblwrap"><table><tr><th>I need…</th><th>Return</th></tr>
+<tr><td>several fields of one item</td><td>the item (<code>max</code>, <code>findFirst</code>)</td></tr>
+<tr><td>count / sum / min / max / average</td><td><code>summarizingX</code></td></tr>
+<tr><td>two unrelated answers</td><td><code>teeing</code></td></tr>
+<tr><td>my own set of values</td><td>a <code>record</code>, filled by <code>reduce</code></td></tr>
+<tr><td>several values for every item</td><td><code>map</code> to a record or String</td></tr>
+<tr><td>values per group</td><td><code>groupingBy</code> → a Map</td></tr></table></div>`,
+WARN(`<p>Setting outside variables from inside a lambda (<code>name = e.name()</code>) doesn't compile, and workarounds like a one-element array break in parallel streams. Let the stream return the box.</p>`),
+REMEMBER([`One stream, one result: make the result a box that holds everything.`,
+ `Item, ready-made statistics, teeing, your own record, or a Map from groupingBy.`])
+]},
+
+{id:'run', title:'How streams really run', mins:10, topic:'adv',
+ intro:'Laziness, the order things happen in, short-circuiting, and what goes wrong in parallel.',
+ body:[
+`<h2>One item at a time, all the way through</h2>
+<p>Streams don't finish <code>filter</code> for every item and then start <code>map</code>. Each item travels through the <b>whole</b> pipeline before the next one starts, like one car at a time through a car wash.</p>`,
+X(R`Stream.of("a", "b", "c")
+        .filter(s -> { System.out.println("filter " + s); return true; })
+        .map(s -> { System.out.println("map " + s); return s.toUpperCase(); })
+        .forEach(s -> System.out.println("got " + s));`, `filter a
+map a
+got A
+filter b
+map b
+got B
+filter c
+map c
+got C`, 'Watch the order'),
+`<h2>Some steps must wait for everyone</h2>
+<p><code>sorted</code> can't hand anything on until it has seen <b>every</b> item; the smallest might be last. Steps like this (<code>sorted</code>, <code>distinct</code>) are called <b>stateful</b>.</p>`,
+X(R`Stream.of("c", "a", "b")
+        .peek(s -> System.out.println("before sort " + s))
+        .sorted()
+        .forEach(s -> System.out.println("after sort " + s));`, `before sort c
+before sort a
+before sort b
+after sort a
+after sort b
+after sort c`, 'sorted is a waiting point'),
+`<h2>Stopping early: short-circuiting</h2>
+<p><code>findFirst</code>, <code>anyMatch</code>, <code>limit</code> and friends stop as soon as they have the answer. That's what makes endless streams usable:</p>`,
+X(R`int firstBig = Stream.iterate(1, n -> n * 2)            // 1, 2, 4, 8, ... forever
+        .peek(n -> System.out.println("checking " + n))
+        .filter(n -> n > 10)
+        .findFirst()
+        .orElseThrow();
+System.out.println("answer " + firstBig);`, `checking 1
+checking 2
+checking 4
+checking 8
+checking 16
+answer 16`, 'An endless stream that stops'),
+`<h2>Parallel streams</h2>
+<p><code>.parallel()</code> or <code>parallelStream()</code> splits the work across CPU cores. Results like <code>toList()</code> still come back in order, but <code>forEach</code> runs in any order; use <code>forEachOrdered</code> when order matters.</p>`,
+X(R`List<Integer> list = IntStream.rangeClosed(1, 8).boxed().toList();
+System.out.println(list.parallelStream().map(n -> n * 10).toList());
+list.parallelStream().forEachOrdered(n -> System.out.print(n + " "));
+System.out.println();`, `[10, 20, 30, 40, 50, 60, 70, 80]
+1 2 3 4 5 6 7 8`, 'Parallel, still in order'),
+`<div class="tblwrap"><table><tr><th>Parallel helps when</th><th>Parallel hurts when</th></tr>
+<tr><td>lots of data (tens of thousands of items or more)</td><td>small lists: splitting costs more than it saves</td></tr>
+<tr><td>heavy CPU work per item</td><td>waiting on I/O (network, files, database)</td></tr>
+<tr><td>no shared changing state</td><td>lambdas change shared variables or lists</td></tr>
+<tr><td>sources that split well: <code>ArrayList</code>, arrays, <code>IntStream.range</code></td><td><code>LinkedList</code>, <code>Stream.iterate</code>, order-heavy steps (<code>limit</code>, <code>findFirst</code>, <code>sorted</code>)</td></tr></table></div>`,
+WARN(`<p>Adding to a shared <code>ArrayList</code> from a parallel <code>forEach</code> loses items or throws, because many threads write at once. Let a collector build the list. Try the question <a href="#q/adv-7">Side effects in a parallel stream</a>.</p>`),
+REMEMBER([`No terminal operation → nothing runs.`,
+ `Items flow one at a time through every step; <code>sorted</code>/<code>distinct</code> wait for all.`,
+ `Short-circuiting operations stop early and make infinite streams safe.`,
+ `Parallel only for big, CPU-heavy, side-effect-free work.`])
+]},
+
+{id:'classic', title:'Solving interview problems: a method', mins:8, topic:'classic',
+ intro:'How to go from a question to a stream pipeline, step by step, without memorising answers.',
+ body:[
+`<h2>Four questions to ask yourself</h2>
+<ol><li><b>What comes in?</b> A <code>List&lt;Employee&gt;</code>? A <code>String</code>? Numbers?</li>
+<li><b>What must come out?</b> One number, one item, a list, a map? That picks your <b>last</b> step.</li>
+<li><b>Which items, in what shape, in what order, how many?</b> That's your <code>filter</code>, <code>map</code>, <code>sorted</code>, <code>limit</code>.</li>
+<li><b>Build it one step at a time.</b> Print after each step to check it, then add the next.</li></ol>
+<h2>Words in the question → what to reach for</h2>
+<div class="tblwrap"><table><tr><th>The question says…</th><th>Reach for</th></tr>
+<tr><td>"how many"</td><td><code>count()</code>, <code>counting()</code></td></tr>
+<tr><td>"only those that…"</td><td><code>filter</code></td></tr>
+<tr><td>"each", "every", "convert"</td><td><code>map</code></td></tr>
+<tr><td>"first", "any"</td><td><code>findFirst</code>, <code>anyMatch</code></td></tr>
+<tr><td>"highest", "lowest", "oldest"</td><td><code>max</code> / <code>min</code> with a comparator</td></tr>
+<tr><td>"top N"</td><td><code>sorted(...)</code> + <code>limit(N)</code></td></tr>
+<tr><td>"Nth highest"</td><td><code>distinct</code> + <code>sorted(reverseOrder())</code> + <code>skip(N - 1)</code> + <code>findFirst</code></td></tr>
+<tr><td>"per X", "by X", "for each X"</td><td><code>groupingBy(X)</code></td></tr>
+<tr><td>"frequency", "occurrences"</td><td><code>groupingBy(identity(), counting())</code></td></tr>
+<tr><td>"split into two"</td><td><code>partitioningBy</code></td></tr>
+<tr><td>"unique", "duplicates"</td><td><code>distinct</code>, <code>Set.add</code> returning false, or counts &gt; 1</td></tr>
+<tr><td>"in original order"</td><td><code>LinkedHashMap::new</code>, <code>LinkedHashSet</code></td></tr>
+<tr><td>"characters"</td><td><code>s.chars().mapToObj(c -&gt; (char) c)</code></td></tr>
+<tr><td>"words"</td><td><code>Arrays.stream(s.split(" "))</code></td></tr>
+<tr><td>"combine lists"</td><td><code>flatMap</code>, <code>Stream.concat</code></td></tr>
+<tr><td>"total", "average"</td><td><code>mapToX().sum()</code>/<code>average()</code>, <code>summingX</code>/<code>averagingX</code></td></tr></table></div>
+<h2>Worked example: which city has the most employees?</h2>
+<p>In: employees. Out: one city name. "Most" → <code>max</code>, but first we need a count <i>per city</i> → <code>groupingBy</code> + <code>counting</code>. Step 1, then check it:</p>`,
+X(R`Map<String, Long> perCity = emps.stream()
+        .collect(Collectors.groupingBy(Employee::city, Collectors.counting()));
+System.out.println(perCity.get("Bangalore"));     // check step 1 before going on
+
+String top = perCity.entrySet().stream()          // step 2: stream the map's entries
+        .max(Map.Entry.comparingByValue())        //         biggest count wins
+        .map(Map.Entry::getKey)                   //         keep only the city
+        .orElse("none");
+System.out.println(top);`, `3
+Bangalore`, 'Two small steps instead of one big one'),
+TIP(`<p>In an interview, <b>talk while you write</b>: say the input and output types, name each step, and mention edge cases: an empty list, ties (two cities with the same count), nulls. Then mention another way to do it. That's often worth as much as the code.</p>`),
+REMEMBER([`Decide the output type first; it picks the last step.`,
+ `Translate words in the question into operations using the table.`,
+ `Build and print step by step; don't write the whole chain at once.`])
+]},
+];
+
+/* ------------------------------------------------------- revision content */
+const CARDS = [
+ ['what','Basics','What is a Stream in Java?', `<p>A sequence of items you can process with a pipeline of operations, over a source such as a collection, an array or a generator. It <b>doesn't store</b> data, <b>doesn't change</b> the source, is <b>lazy</b>, and can be used <b>only once</b>. Added in Java 8.</p>`],
+ ['coll','Basics','Collection vs Stream?', `<ul><li><b>Collection</b> stores data. Eager, you can loop over it many times, you iterate it yourself (external iteration).</li><li><b>Stream</b> computes over data. No storage, lazy, single use, the library iterates for you (internal iteration), can be infinite.</li></ul>`],
+ ['inter','Basics','Intermediate vs terminal operations?', `<p><b>Intermediate</b> operations return a new stream and are lazy: <code>filter</code>, <code>map</code>, <code>flatMap</code>, <code>sorted</code>, <code>distinct</code>, <code>limit</code>, <code>skip</code>, <code>peek</code>.</p><p><b>Terminal</b> operations produce a result or side effect and start the processing: <code>collect</code>, <code>toList</code>, <code>forEach</code>, <code>reduce</code>, <code>count</code>, <code>findFirst</code>, <code>anyMatch</code>, <code>min</code>/<code>max</code>. One terminal per stream.</p>`],
+ ['lazy','Basics','What does "lazy evaluation" mean for streams?', `<p>Intermediate operations don't run until a terminal operation is called. Then items flow <b>one at a time</b> through the whole pipeline. This lets Java stop early (short-circuit) and avoid work that isn't needed. A pipeline without a terminal operation does nothing at all.</p>`],
+ ['reuse','Basics','Can you reuse a stream?', `<p>No. After a terminal operation it is consumed; using it again throws <code>IllegalStateException: stream has already been operated upon or closed</code>. Call <code>list.stream()</code> again, or keep a <code>Supplier&lt;Stream&lt;T&gt;&gt;</code>.</p>`],
+ ['final','Basics','Why must variables used in a lambda be effectively final?', `<p>A lambda captures the <b>value</b> of a local variable, not the variable itself, and may run later or on another thread. Allowing changes would be confusing and unsafe. So you can read locals that never change, but not assign to them. Return results from the stream instead.</p>`],
+ ['fi','Basics','What is a functional interface? Name the common ones.', `<p>An interface with exactly one abstract method, so a lambda can implement it. <code>Predicate&lt;T&gt;</code> (test → boolean), <code>Function&lt;T,R&gt;</code> (apply), <code>Consumer&lt;T&gt;</code> (accept), <code>Supplier&lt;T&gt;</code> (get), <code>BinaryOperator&lt;T&gt;</code>, <code>UnaryOperator&lt;T&gt;</code>, <code>Comparator&lt;T&gt;</code>. <code>@FunctionalInterface</code> makes the compiler check it.</p>`],
+ ['mapflat','Operations','map vs flatMap?', `<p><code>map</code> is one-to-one: each item becomes exactly one new item. <code>flatMap</code> is one-to-many: each item becomes a <b>stream</b>, and all those streams are joined into one. Example: <code>List&lt;List&lt;Integer&gt;&gt;</code> → <code>flatMap(List::stream)</code> → all numbers in one stream.</p>`],
+ ['ffany','Operations','findFirst vs findAny?', `<p><code>findFirst</code> returns the first item in encounter order. <code>findAny</code> may return any item; in parallel streams it's faster because it doesn't have to coordinate on order. In sequential streams both usually return the first.</p>`],
+ ['short','Operations','What are short-circuiting operations?', `<p>Operations that can finish without looking at every item: <code>limit</code>, <code>takeWhile</code>, <code>findFirst</code>, <code>findAny</code>, <code>anyMatch</code>, <code>allMatch</code>, <code>noneMatch</code>. They are what make infinite streams usable.</p>`],
+ ['stateful','Operations','Stateless vs stateful intermediate operations?', `<p><b>Stateless</b> (<code>filter</code>, <code>map</code>) handle each item on its own. <b>Stateful</b> (<code>sorted</code>, <code>distinct</code>, <code>limit</code>, <code>skip</code>) need to know about other items; <code>sorted</code> must see all items before passing any on. Stateful steps cost more, especially in parallel.</p>`],
+ ['foreachmap','Operations','map vs forEach?', `<p><code>map</code> is intermediate and transforms items into new ones. <code>forEach</code> is terminal, returns <code>void</code>, and is for side effects such as printing. Don't use <code>forEach</code> to fill an outside list; use <code>collect</code>.</p>`],
+ ['peek','Operations','What is peek() for?', `<p>An intermediate operation that lets you look at each item as it passes, mainly for <b>debugging</b>. It only runs when a terminal operation runs, and Java may skip it when it can work out the answer without visiting items (for example <code>count()</code> on a sized stream since Java 9). Don't put business logic in it.</p>`],
+ ['takewhile','Operations','takeWhile vs filter?', `<p><code>filter</code> checks <b>every</b> item. <code>takeWhile</code> (Java 9) keeps items only <b>until the first one that fails</b>, then stops. <code>dropWhile</code> is the opposite: skips until the first failure, then keeps the rest.</p>`],
+ ['distinct','Operations','How does distinct() decide what is a duplicate?', `<p>Using <code>equals()</code> and <code>hashCode()</code>. For your own classes you must override both (records and Strings already do), otherwise two equal-looking objects both stay.</p>`],
+ ['stable','Operations','Is sorted() stable?', `<p>Yes, for ordered streams: items your comparator says are equal keep their original order. That's why you can sort by a second key first and the first key last, although <code>thenComparing</code> is clearer.</p>`],
+ ['reduce','Reduce & collect','Explain reduce: identity, accumulator, combiner.', `<p><b>Identity</b>: the start value that changes nothing (0 for sum, 1 for product, "" for strings). <b>Accumulator</b>: combines the result so far with the next item. <b>Combiner</b>: merges partial results from parallel threads; required in the three-argument form, where the result type differs from the item type. Without an identity, <code>reduce</code> returns an <code>Optional</code>.</p>`],
+ ['redcoll','Reduce & collect','reduce vs collect?', `<p><code>reduce</code> is an <b>immutable</b> reduction: each step makes a new value (good for numbers). <code>collect</code> is a <b>mutable</b> reduction: it adds items into a container such as a list, map or StringBuilder. Building a list or string with <code>reduce</code> creates many throwaway objects, so use <code>collect</code> for those.</p>`],
+ ['tolist','Reduce & collect','Stream.toList() vs Collectors.toList()?', `<p><code>Stream.toList()</code> (Java 16) returns an <b>unmodifiable</b> list; <code>add</code> throws. <code>Collectors.toList()</code> returns a list you can change (an <code>ArrayList</code> in practice, though not promised). For a guaranteed read-only list from a collector, use <code>Collectors.toUnmodifiableList()</code>, which also rejects nulls.</p>`],
+ ['group','Reduce & collect','groupingBy vs partitioningBy?', `<p><code>groupingBy(classifier)</code> groups by any key → <code>Map&lt;K, List&lt;T&gt;&gt;</code>, only keys that occur. <code>partitioningBy(predicate)</code> splits by true/false → <code>Map&lt;Boolean, List&lt;T&gt;&gt;</code>, and <b>always</b> has both keys. Both accept a downstream collector.</p>`],
+ ['tomapdup','Reduce & collect','What happens with duplicate keys in toMap?', `<p>The two-argument <code>toMap</code> throws <code>IllegalStateException: Duplicate key</code>. Pass a merge function as the third argument (<code>Integer::sum</code>, <code>(a, b) -&gt; a</code>), and optionally a map factory as the fourth (<code>TreeMap::new</code>). A <code>null</code> value also throws (<code>NullPointerException</code>).</p>`],
+ ['downstream','Reduce & collect','What is a downstream collector?', `<p>A collector passed into another collector to process each group: <code>groupingBy(Employee::dept, counting())</code>. Common ones: <code>counting</code>, <code>mapping</code>, <code>filtering</code>, <code>summingX</code>, <code>averagingX</code>, <code>maxBy</code>/<code>minBy</code>, <code>toSet</code>, <code>joining</code>, <code>collectingAndThen</code>, another <code>groupingBy</code>.</p>`],
+ ['sortedmap','Reduce & collect','How do you get sorted keys from groupingBy?', `<p>Use the three-argument form with a map factory: <code>groupingBy(Employee::dept, TreeMap::new, toList())</code>. The default is a <code>HashMap</code>, whose order isn't guaranteed. Use <code>LinkedHashMap::new</code> to keep first-seen order.</p>`],
+ ['optional','Optional','What is Optional and why use it?', `<p>A container that holds one value or nothing. It makes "there may be no result" explicit in a method's return type and pushes callers to handle it, instead of returning <code>null</code> and risking a <code>NullPointerException</code>. Use it for <b>return values</b>; avoid it for fields, parameters and collections, and avoid <code>get()</code> without a check.</p>`],
+ ['orelse','Optional','orElse vs orElseGet?', `<p><code>orElse(x)</code> always evaluates <code>x</code>, even when the Optional has a value. <code>orElseGet(supplier)</code> calls the supplier only when the Optional is empty. Use <code>orElseGet</code> when the fallback is expensive (a database call, building an object).</p>`],
+ ['ofnull','Optional','Optional.of vs Optional.ofNullable?', `<p><code>Optional.of(null)</code> throws <code>NullPointerException</code>. <code>Optional.ofNullable(null)</code> returns <code>Optional.empty()</code>. Use <code>ofNullable</code> when the value might be null.</p>`],
+ ['comparing','Sorting','How do Comparator.comparing, thenComparing and reversed work together?', `<p><code>comparing(key)</code> builds a comparator from a field; <code>comparingInt</code>/<code>comparingDouble</code> avoid boxing. <code>thenComparing</code> adds a tie-breaker. <code>reversed()</code> reverses the <b>whole</b> chain so far; to reverse one key only, use <code>thenComparing(key, Comparator.reverseOrder())</code>.</p>`],
+ ['aminusb','Sorting','Why is (a, b) -> a - b a bad comparator?', `<p>Integer overflow: with large or very negative values, <code>a - b</code> wraps around and returns the wrong sign, so the order is wrong. <code>Integer.compare(a, b)</code> or <code>Comparator.naturalOrder()</code> never overflow.</p>`],
+ ['prim','Performance','Why do primitive streams (IntStream etc.) exist?', `<p>To avoid boxing every number into an <code>Integer</code> object, which costs memory and time. They add <code>sum</code>, <code>average</code>, <code>min</code>, <code>max</code>, <code>summaryStatistics</code>, <code>range</code>/<code>rangeClosed</code>. Enter with <code>mapToInt</code>, leave with <code>boxed()</code> or <code>mapToObj</code>.</p>`],
+ ['parallel','Performance','When should you use parallel streams?', `<p>For <b>large</b> data, <b>CPU-heavy</b> work per item, <b>no shared mutable state</b>, and sources that split well (<code>ArrayList</code>, arrays, <code>IntStream.range</code>). Avoid for small data, I/O-bound work, <code>LinkedList</code>/<code>Stream.iterate</code> sources, and order-dependent steps. Parallel streams run on the common <code>ForkJoinPool</code>. Measure before switching.</p>`],
+ ['sideeffect','Performance','What goes wrong with side effects in parallel streams?', `<p>Race conditions: several threads change shared state at once. Adding to an <code>ArrayList</code> from <code>forEach</code> loses items or throws <code>ArrayIndexOutOfBoundsException</code>. Fix: no shared mutation; let <code>collect</code>/<code>toList</code> build results, or use concurrent collectors.</p>`],
+ ['foreachordered','Performance','forEach vs forEachOrdered?', `<p>In a parallel stream, <code>forEach</code> processes items in whatever order threads finish. <code>forEachOrdered</code> keeps encounter order, at the cost of some parallel speed. In sequential streams they behave the same.</p>`],
+ ['infinite','Tricky','How do you create and safely use infinite streams?', `<p><code>Stream.iterate(seed, next)</code> and <code>Stream.generate(supplier)</code> never end. Always bound them with <code>limit</code>, <code>takeWhile</code> or a short-circuiting terminal such as <code>findFirst</code>. Java 9 added <code>Stream.iterate(seed, hasNext, next)</code>, which works like a for-loop.</p>`],
+ ['arraystream','Tricky','Stream.of(intArray) vs Arrays.stream(intArray)?', `<p><code>Stream.of(int[])</code> gives a <code>Stream&lt;int[]&gt;</code> with <b>one</b> item, the array. <code>Arrays.stream(int[])</code> gives an <code>IntStream</code> of the numbers. For <code>String[]</code> both give <code>Stream&lt;String&gt;</code>.</p>`],
+ ['checked','Tricky','How do you handle checked exceptions inside a lambda?', `<p>Standard functional interfaces can't throw checked exceptions, so <code>map(path -&gt; Files.readString(path))</code> won't compile. Catch the exception inside the lambda and handle it or rethrow it as unchecked (<code>UncheckedIOException</code>), often through a small helper method.</p>`],
+ ['emptymatch','Tricky','What do allMatch and anyMatch return on an empty stream?', `<p><code>allMatch</code> → <code>true</code> (no item breaks the rule), <code>anyMatch</code> → <code>false</code> (no item passes), <code>noneMatch</code> → <code>true</code>.</p>`],
+].map(([id, cat, q, a]) => ({id, cat, q, a}));
+
+const CHEAT = [
+ {t:'Create a stream', rows:[
+  ['list.stream()','from a collection'],['Stream.of(a, b, c)','from values'],['Arrays.stream(array)','from an array (int[] → IntStream)'],
+  ['IntStream.range(0, n) / rangeClosed(1, n)','numbers, end excluded / included'],['"text".chars()','characters as an IntStream of codes'],
+  ['Stream.iterate(seed, next).limit(n)','endless sequence, cut with limit'],['Stream.iterate(seed, hasNext, next)','like a for-loop (Java 9)'],
+  ['Stream.generate(supplier).limit(n)','repeat a supplier'],['Stream.concat(s1, s2)','join two streams'],['Stream.empty()','no items']]},
+ {t:'Intermediate (return a stream)', rows:[
+  ['filter(x -> test)','keep items that pass'],['map(x -> y)','change every item'],['mapToInt / mapToDouble / mapToObj','switch stream kind'],
+  ['flatMap(x -> stream)','one item → many, joined'],['distinct()','remove duplicates (equals/hashCode)'],['sorted() / sorted(comparator)','order the items'],
+  ['limit(n) / skip(n)','first n / drop first n'],['takeWhile(test) / dropWhile(test)','stop / start at the first failure'],
+  ['peek(x -> ...)','look at items (debugging)'],['boxed()','IntStream → Stream<Integer>']]},
+ {t:'Terminal (produce the result)', rows:[
+  ['toList()','unmodifiable List (Java 16)'],['collect(collector)','build any result'],['forEach(x -> ...) / forEachOrdered','do something with each'],
+  ['count()','how many (long)'],['reduce(identity, op) / reduce(op)','combine into one value / Optional'],['min(cmp) / max(cmp)','smallest / biggest (Optional)'],
+  ['findFirst() / findAny()','one item (Optional)'],['anyMatch / allMatch / noneMatch','yes/no questions'],['toArray()','an array'],
+  ['sum() / average() / summaryStatistics()','primitive streams only']]},
+ {t:'Collectors', rows:[
+  ['toList() / toSet() / toUnmodifiableList()','basic containers'],['toCollection(TreeSet::new)','a container you choose'],
+  ['toMap(key, value[, merge[, mapFactory]])','map; merge for duplicate keys'],['joining() / joining(", ", "[", "]")','one String'],
+  ['counting() / summingInt / averagingDouble','numbers'],['summarizingInt / summarizingDouble','count, sum, min, max, average'],
+  ['groupingBy(key[, mapFactory][, downstream])','Map of key → group'],['partitioningBy(test[, downstream])','Map of true/false → group'],
+  ['mapping(fn, downstream) / filtering(test, downstream)','map / filter inside a group'],['minBy(cmp) / maxBy(cmp)','Optional per group'],
+  ['collectingAndThen(collector, fn)','change the result afterwards'],['teeing(c1, c2, merger)','two collectors in one pass (Java 12)']]},
+ {t:'Optional', rows:[
+  ['Optional.of(v) / ofNullable(v) / empty()','create (of(null) throws)'],['isPresent() / isEmpty()','check'],
+  ['map / filter / flatMap','work on the value inside'],['orElse(x) / orElseGet(() -> x)','value or fallback (eager / lazy)'],
+  ['orElseThrow() / orElseThrow(() -> ex)','value or exception'],['ifPresent(fn) / ifPresentOrElse(fn, run)','act on it']]},
+ {t:'Comparators', rows:[
+  ['Comparator.naturalOrder() / reverseOrder()','normal / backwards'],['comparing(Employee::name)','by a field'],
+  ['comparingInt / comparingDouble / comparingLong','by a number field (no boxing)'],['.thenComparing(key[, cmp])','tie-breaker'],
+  ['.reversed()','reverse the whole chain'],['Comparator.nullsFirst(cmp) / nullsLast(cmp)','handle nulls'],
+  ['Map.Entry.comparingByValue() / comparingByKey()','for map entries']]},
+];
+
+// Interview coding patterns: reuse the (verified) practice questions' reference solutions.
+const PATTERNS = [
+ ['group-5','"Count the occurrences / frequency of each word"'],['flat-3','"Character frequency of a string"'],
+ ['classic-1','"First non-repeating character"'],['classic-2','"First repeated character"'],['classic-3','"Find the duplicates in a list"'],
+ ['sort-6','"Second highest salary"'],['classic-9','"Kth largest element"'],['sort-5','"Top N by some field"'],
+ ['group-1','"Group employees by department"'],['group-3','"Average salary per department"'],['group-4','"Highest paid in each department"'],
+ ['group-9','"Split a list in two by a condition"'],['classic-13','"Most frequent word"'],['classic-6','"Group anagrams"'],
+ ['sort-4','"Sort by several fields"'],['flat-1','"Flatten a list of lists"'],['classic-8','"Merge two lists, remove duplicates"'],
+ ['classic-4','"Reverse each word in a sentence"'],['classic-5','"Find the palindromes"'],['prim-3','"Prime numbers in a range"'],
+ ['prim-4','"Fibonacci series"'],['slice-4','"Pagination"'],['collect-5','"List to map when keys repeat"'],['adv-3','"Min and max in one pass"'],
+];
+
 /* --------------------------------------------------------------- storage */
 const KEY = 'javaStreamsPractice.v1';
 let storageOK = true;
-function blank(){ return {v:1, progress:{}, custom:[], deleted:{}, last:null, theme:null, lastBackup:0, playgroundAt:0}; }
+function blank(){ return {v:1, progress:{}, custom:[], deleted:{}, lessons:{}, cards:{}, last:null, theme:null, lastBackup:0, playgroundAt:0}; }
 function load(){
   try{
     const raw = localStorage.getItem(KEY);
@@ -1084,6 +1934,7 @@ function scheduleSync(ms = 3000){ if(!syncOn()) return; clearTimeout(syncTimer);
 
 function syncPayload(){
   return JSON.stringify({v:1, progress:state.progress, custom:state.custom, deleted:state.deleted || {},
+    lessons:state.lessons || {}, cards:state.cards || {},
     playground:state.playground ?? null, playgroundAt:state.playgroundAt || 0}, null, 1);
 }
 // Newer edit wins per question; deletions of my own questions are remembered so they don't come back.
@@ -1103,6 +1954,13 @@ function mergeIn(d){
     const i = state.custom.findIndex(x => x.id === c.id);
     if(i < 0){ state.custom.push(c); changed++; }
     else if(ver(c) > ver(state.custom[i])){ state.custom[i] = c; changed++; }
+  }
+  for(const k of ['lessons', 'cards']){        // {id: {..., at}}: newer wins
+    state[k] = state[k] || {};
+    for(const [id, v] of Object.entries(d[k] || {})){
+      const cur = state[k][id];
+      if(!cur || (v.at || 0) > (cur.at || 0)){ state[k][id] = v; changed++; }
+    }
   }
   if((d.playgroundAt || 0) > (state.playgroundAt || 0)){ state.playground = d.playground; state.playgroundAt = d.playgroundAt; changed++; }
   for(const id of Object.keys(state.deleted)){ state.custom = state.custom.filter(c => c.id !== id); delete state.progress[id]; }
@@ -1256,7 +2114,13 @@ function renderHeader(){
 function renderSidebar(){
   const a = all();
   const term = sideSearch.trim().toLowerCase();
-  let html = `<div class="filters">
+  const h = location.hash;
+  const cc = cardCounts();
+  let html = `<div class="sidenav">
+    <a href="#learn" class="${h.startsWith('#learn') ? 'active' : ''}"><span>Learn</span><span class="cnt">${lessonsDoneCount()}/${LESSONS.length} lessons</span></a>
+    <a href="#revise" class="${h.startsWith('#revise') ? 'active' : ''}"><span>Interview revision</span><span class="cnt">${cc.known}/${CARDS.length} known</span></a>
+  </div>
+  <div class="filters">
     <input id="sideSearch" type="search" placeholder="Search questions" value="${escA(sideSearch)}">
     <select id="sideStatus" aria-label="Filter by status">
       ${['all','todo','attempted','solved'].map(s => `<option value="${s}" ${s===sideStatus?'selected':''}>${s==='all'?'All':s==='todo'?'To do':s[0].toUpperCase()+s.slice(1)}</option>`).join('')}
@@ -1287,8 +2151,17 @@ function renderHome(){
   const cont = (state.last && byId(state.last)) || ordered().find(q => prog(q.id).status !== 'solved');
   const backup = state.lastBackup ? fmtDate(state.lastBackup) : 'never';
   main.innerHTML = `
-    <h1>Java Stream API practice</h1>
-    <p class="crumbs">${a.length} questions in ${TOPICS.length - 1} topics, Easy to Hard. Everything you write is saved in this browser as you type.</p>
+    <h1>Java Streams practice</h1>
+    <p class="crumbs">Learn the Java Stream API from zero, practise it with ${a.length} questions you can run, and revise for interviews. Everything you write is saved as you type.</p>
+    <div class="path">
+      <a href="#learn"><span class="step">1</span><b>Learn</b><p>${LESSONS.length} short lessons in order, from lambdas to parallel streams, with examples you can run. Start here if you're new.</p>
+        <div class="pbar" style="max-width:none"><i style="width:${lessonsDoneCount() / LESSONS.length * 100}%"></i></div><small class="saved">${lessonsDoneCount()} of ${LESSONS.length} lessons done</small></a>
+      <a href="#topic/basics"><span class="step">2</span><b>Practise</b><p>${a.length} questions in ${TOPICS.length - 1} topics, Easy to Hard. Write the code, run it, and the page checks your output.</p>
+        <div class="pbar" style="max-width:none"><i style="width:${c.total ? c.solved / c.total * 100 : 0}%"></i></div><small class="saved">${c.solved} of ${c.total} solved</small></a>
+      <a href="#revise"><span class="step">3</span><b>Revise for interviews</b><p>${CARDS.length} theory flashcards, ${PATTERNS.length} must-know coding patterns, and a one-page cheat sheet.</p>
+        <div class="pbar" style="max-width:none"><i style="width:${cardCounts().known / CARDS.length * 100}%"></i></div><small class="saved">${cardCounts().known} of ${CARDS.length} cards known</small></a>
+    </div>
+    <h2>Your practice</h2>
     <div class="stats">
       <div class="stat"><div class="v" style="color:var(--ok)">${c.solved}</div><div class="l">Solved</div></div>
       <div class="stat"><div class="v" style="color:var(--warn)">${c.attempted}</div><div class="l">Attempted</div></div>
@@ -1309,11 +2182,12 @@ function renderHome(){
     <h2>How to use it</h2>
     <div class="card">
       <ol style="margin:0;padding-left:20px">
+        <li>New to streams? Go through <a href="#learn">Learn</a> first. Each lesson ends with its practice questions.</li>
         <li>Open a question. Read it and the expected output. All questions use the same <a href="#setup">sample data</a>.</li>
         <li>Write your stream code in the editor and print the result with <code>System.out.println</code>. Click <b>▶ Run</b> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>). If the output matches the expected output, the question is marked solved for you. Running needs the local runner: see <a href="#setup">How to run</a>.</li>
         <li>Write a short note on what you learned. Use the <a href="#play">Playground</a> to try anything outside the questions.</li>
         <li>Try for real before you open the hint or the solution. If you open the solution, the journal marks that question as "peeked".</li>
-        <li>Your work is kept in this browser. Use <b>Export backup</b> from time to time; <b>Import</b> brings it back on another browser or computer.</li>
+        <li>Turn on <a href="#sync">Sync &amp; backup</a> to keep your work on every device, or export a backup file from time to time.</li>
       </ol>
     </div>`;
 }
@@ -1324,7 +2198,7 @@ function renderTopic(id){
   main.innerHTML = `
     <div class="crumbs"><a href="#">Home</a> · Topic</div>
     <h1>${esc(t.name)}</h1>
-    <div class="intro">${t.intro}</div>
+    <div class="intro">${t.intro}${lessonFor(id) ? `<p style="margin-bottom:0"><a href="#learn/${lessonFor(id).id}">Read the full lesson: ${esc(lessonFor(id).title)} →</a></p>` : ''}</div>
     <h2>Questions</h2>
     ${qs.length ? `<ul class="qlist card" style="padding:0">${qs.map(q => `<li><a href="#q/${q.id}"><span class="dot ${prog(q.id).status}"></span><span style="flex:1">${esc(q.title)}</span><span class="lv ${q.l}">${LV[q.l]}</span></a></li>`).join('')}</ul>`
       : `<div class="empty">No questions here yet. <a href="#add">Add one</a>.</div>`}`;
@@ -1336,7 +2210,7 @@ function renderQ(q){
   const t = topic(q.t), inTopic = list.filter(x => x.t === q.t), n = inTopic.indexOf(q) + 1;
   const p = prog(q.id);
   main.innerHTML = `
-    <div class="crumbs"><a href="#topic/${t.id}">${esc(t.name)}</a> · ${n} of ${inTopic.length}</div>
+    <div class="crumbs"><a href="#topic/${t.id}">${esc(t.name)}</a> · ${n} of ${inTopic.length}${lessonFor(t.id) ? ` · <a href="#learn/${lessonFor(t.id).id}">Stuck? Read the lesson</a>` : ''}</div>
     <div class="qtitle"><h1>${esc(q.title)}</h1><span class="lv ${q.l}">${LV[q.l]}</span>${q.custom ? '<span class="tag">my question</span>' : ''}</div>
     <div class="card prompt">${q.custom ? para(q.q) : q.q}
       <details class="data"><summary>Sample data (emps, nums, words, sentence)</summary><pre class="code">${hl(DATA)}</pre></details>
@@ -1577,6 +2451,12 @@ function renderSync(){
         <div class="toolbar" style="margin-top:14px"><button class="primary" type="submit" id="connectBtn">Connect</button><span class="saved" id="syncMsg"></span></div>
       </form>
     </div>`}
+    <h2>Backup files</h2>
+    <div class="card">
+      <p style="margin-top:0">Download everything as a file, or load a file back. Importing merges: for each question, the newer version wins.</p>
+      <div class="toolbar"><button id="exportBtn">Export backup (.json)</button><button id="importBtn">Import backup</button><button id="mdBtn">Export journal (.md)</button></div>
+      <p class="crumbs" style="margin-bottom:0">Last backup: ${state.lastBackup ? fmtDate(state.lastBackup) : 'never'}</p>
+    </div>
     <h2>Good to know</h2>
     <div class="card">
       <ul style="margin:0;padding-left:20px">
@@ -1586,6 +2466,9 @@ function renderSync(){
         <li>The public repository holds the page and the questions only. Your answers live in the gist, not in the repo.</li>
       </ul>
     </div>`;
+  $('#exportBtn').addEventListener('click', exportJson);
+  $('#importBtn').addEventListener('click', () => $('#importFile').click());
+  $('#mdBtn').addEventListener('click', exportMd);
   $('#syncNowBtn')?.addEventListener('click', () => syncNow());
   $('#disconnectBtn')?.addEventListener('click', () => {
     if(!confirm('Turn off sync on this device? Your work stays here and in the gist.')) return;
@@ -1634,11 +2517,199 @@ java Runner.java</pre>
   $('#cpFile').addEventListener('click', () => copy(sample));
 }
 
+/* ------------------------------------------------------- learn & revise */
+let EX = [];   // runnable examples on the current page
+function exBlock(ex){
+  const i = EX.push(ex) - 1;
+  return `<div class="ex" data-ex="${i}">${ex.label ? `<div class="exlbl">${esc(ex.label)}</div>` : ''}
+    <pre class="code">${hl(ex.code)}</pre>
+    ${ex.out != null ? `<div class="exout"><span>Output</span><pre>${esc(ex.out)}</pre></div>` : ''}
+    <div class="toolbar"><button class="exrun">▶ Run</button><button class="explay">Edit in Playground</button></div>
+    <div class="runout" hidden></div></div>`;
+}
+const bodyHtml = items => items.map(it => typeof it === 'string' ? it : exBlock(it)).join('');
+function wireExamples(root){
+  root.querySelectorAll('.ex').forEach(b => {
+    const ex = EX[+b.dataset.ex];
+    const btn = b.querySelector('.exrun');
+    btn.addEventListener('click', () => runInto(b.querySelector('.runout'), btn, ex.code, ex.out));
+    b.querySelector('.explay').addEventListener('click', () => {
+      state.playground = ex.code; state.playgroundAt = Date.now(); saveNow(); location.hash = '#play';
+    });
+  });
+}
+async function runInto(box, btn, code, exp){
+  if(btn.disabled) return;
+  if(!CAN_RUN || !runnerUp){ await pingRunner(); if(!runnerUp){ box.hidden = false; box.innerHTML = `<div class="runhead warn">The runner is not running</div>` + START_HELP; return; } }
+  btn.disabled = true; const label = btn.textContent; btn.textContent = 'Running…';
+  box.hidden = false; box.innerHTML = `<div class="runhead info">Compiling and running…</div><pre></pre>`;
+  try{ paintRun(box, await runJava({title:'Example'}, code), exp || ''); }
+  catch(err){ runnerUp = false; pingRunner(); box.innerHTML = `<div class="runhead bad">Could not reach the runner (${esc(err.message)})</div>` + START_HELP; }
+  finally{ btn.disabled = false; btn.textContent = label; }
+}
+
+// The main lesson for a practice topic ('intro' also points at basics, so prefer the topic's own lesson).
+const lessonFor = t => LESSONS.find(l => l.id === t) || LESSONS.find(l => l.topic === t);
+const lessonDone = id => !!(state.lessons && state.lessons[id] && state.lessons[id].done);
+const lessonsDoneCount = () => LESSONS.filter(l => lessonDone(l.id)).length;
+const cardState = id => (state.cards && state.cards[id] && state.cards[id].s) || 'new';
+const cardCounts = () => CARDS.reduce((c, k) => (c[cardState(k.id)]++, c), {new:0, known:0, again:0});
+
+function renderLearn(arg){
+  currentId = null; EX = [];
+  const l = LESSONS.find(x => x.id === arg);
+  if(l) return renderLesson(l);
+  const done = lessonsDoneCount();
+  main.innerHTML = `
+    <div class="crumbs"><a href="#">Home</a> · Learn</div>
+    <h1>Learn Java Streams from zero</h1>
+    <p>New to streams? Read these in order. Each lesson explains one idea in plain words, shows examples you can run and change, lists the usual mistakes, and ends with the practice questions that go with it. About two hours in all; take one or two a day.</p>
+    <div class="toolbar"><div class="pbar" style="max-width:260px"><i style="width:${done / LESSONS.length * 100}%"></i></div><span class="saved">${done} of ${LESSONS.length} lessons done</span></div>
+    <ol class="llist">${LESSONS.map((x, i) => `
+      <li><a href="#learn/${x.id}"><span class="num ${lessonDone(x.id) ? 'done' : ''}">${lessonDone(x.id) ? '✓' : i + 1}</span>
+        <span><b>${esc(x.title)}</b><small>${esc(x.intro)} · ~${x.mins} min${x.topic ? ' · practice: ' + esc(topic(x.topic).name) : ''}</small></span></a></li>`).join('')}
+    </ol>
+    <div class="callout tip"><div class="ct">After the lessons</div>Practise every topic, then use <a href="#revise">Revise</a> before an interview: flashcards for the theory questions, a one-page cheat sheet, and the coding patterns that come up most.</div>`;
+}
+
+function renderLesson(l){
+  const i = LESSONS.indexOf(l), prev = LESSONS[i - 1], next = LESSONS[i + 1];
+  const qs = l.topic ? all().filter(q => q.t === l.topic) : [];
+  const firstOpen = qs.find(q => prog(q.id).status !== 'solved') || qs[0];
+  const done = lessonDone(l.id);
+  main.innerHTML = `
+    <div class="crumbs"><a href="#learn">Learn</a> · Lesson ${i + 1} of ${LESSONS.length}</div>
+    <h1>${esc(l.title)}</h1>
+    <p class="crumbs">~${l.mins} min${done ? ' · <span class="tag known">done</span>' : ''}. Click <b>▶ Run</b> on any example (needs the runner), or <b>Edit in Playground</b> to change it and see what happens.</p>
+    <div class="lesson">${bodyHtml(l.body)}</div>
+    ${qs.length ? `<h2>Practise: ${esc(topic(l.topic).name)}</h2>
+      <ul class="qlist card" style="padding:0">${qs.map(q => `<li><a href="#q/${q.id}"><span class="dot ${prog(q.id).status}"></span><span style="flex:1">${esc(q.title)}</span><span class="lv ${q.l}">${LV[q.l]}</span></a></li>`).join('')}</ul>` : ''}
+    <div class="toolbar" style="margin-top:16px">
+      <button class="${done ? '' : 'primary'}" id="doneBtn">${done ? '✓ Done (click to undo)' : 'Mark lesson as done'}</button>
+      ${firstOpen ? `<button onclick="location.hash='#q/${firstOpen.id}'">Start practising →</button>` : ''}
+    </div>
+    <nav class="pn">
+      ${prev ? `<a href="#learn/${prev.id}">← ${esc(prev.title)}</a>` : '<a href="#learn">← All lessons</a>'}
+      ${next ? `<a href="#learn/${next.id}" style="text-align:right">${esc(next.title)} →</a>` : '<a href="#revise" style="text-align:right">Interview revision →</a>'}
+    </nav>`;
+  wireExamples(main);
+  $('#doneBtn').addEventListener('click', () => {
+    state.lessons = state.lessons || {};
+    state.lessons[l.id] = {done: !done, at: Date.now()};
+    saveNow();
+    if(!done) toast(next ? 'Lesson done. Next: ' + next.title : 'All lessons done!');
+    route(true);
+  });
+}
+
+const deck = {filter:'all', order:null, i:0, shown:false, list:false};
+function deckCards(){
+  const base = deck.order ? deck.order.map(id => CARDS.find(c => c.id === id)) : CARDS;
+  return base.filter(c => deck.filter === 'all' || cardState(c.id) === deck.filter);
+}
+function rateCard(id, s){
+  state.cards = state.cards || {};
+  state.cards[id] = {s, at: Date.now()};
+  saveNow();
+}
+function reviseTabs(on){
+  return `<div class="tabs">${[['cards', 'Flashcards'], ['patterns', 'Coding patterns'], ['cheat', 'Cheat sheet']]
+    .map(([k, n]) => `<a href="#revise/${k}" class="${on === k ? 'on' : ''}">${n}</a>`).join('')}</div>`;
+}
+function renderRevise(arg){
+  currentId = null; EX = [];
+  const sub = ['cards', 'patterns', 'cheat'].includes(arg) ? arg : null;
+  const head = `<div class="crumbs"><a href="#">Home</a> · <a href="#revise">Interview revision</a></div>`;
+  if(!sub){
+    const c = cardCounts();
+    main.innerHTML = head + `
+      <h1>Interview revision</h1>
+      <p>For the days before an interview, once you've been through the lessons and practised. Your flashcard ratings are saved and synced, so you can revise on your phone.</p>
+      <div class="path">
+        <a href="#revise/cards"><b>Flashcards</b><p>${CARDS.length} theory questions interviewers ask: "map vs flatMap", "orElse vs orElseGet", "when to use parallel"…</p><small>${c.known} known · ${c.again} to review · ${c.new} new</small></a>
+        <a href="#revise/patterns"><b>Coding patterns</b><p>The ${PATTERNS.length} stream problems that come up again and again, with tested solutions you can run.</p><small>frequency, duplicates, Nth highest, group by…</small></a>
+        <a href="#revise/cheat"><b>Cheat sheet</b><p>Every operation, collector and comparator on one page, with what it does.</p><small>good for a last look</small></a>
+      </div>`;
+    return;
+  }
+  if(sub === 'cheat'){
+    main.innerHTML = head + `<h1>Cheat sheet</h1>` + reviseTabs('cheat') + CHEAT.map(s => `
+      <h2>${esc(s.t)}</h2><div class="tblwrap"><table class="tbl">${s.rows.map(([c, d]) => `<tr><td style="width:55%"><code>${esc(c)}</code></td><td>${esc(d)}</td></tr>`).join('')}</table></div>`).join('');
+    return;
+  }
+  if(sub === 'patterns'){
+    main.innerHTML = head + `<h1>Coding patterns</h1>` + reviseTabs('patterns') + `
+      <p>Each one is a practice question's tested solution. Before reading it, try to say the steps out loud: input type, output type, which operations. Then open the question to solve it yourself.</p>` +
+      PATTERNS.map(([id, when]) => { const q = byId(id); if(!q) return ''; const p = prog(id); return `
+        <div class="jentry"><div class="jh"><span class="dot ${p.status}"></span><b>${esc(when)}</b><span class="lv ${q.l}">${LV[q.l]}</span><a href="#q/${id}" style="margin-left:auto">Solve it: ${esc(q.title)} →</a></div>
+        ${exBlock({code: q.sol, out: q.exp})}</div>`; }).join('');
+    wireExamples(main);
+    return;
+  }
+  // flashcards
+  const c = cardCounts(), list = deckCards();
+  if(deck.i >= list.length) deck.i = 0;
+  const chips = [['all', 'All', CARDS.length], ['new', 'New', c.new], ['again', 'To review', c.again], ['known', 'Known', c.known]]
+    .map(([k, n, v]) => `<button data-f="${k}" class="${deck.filter === k ? 'on' : ''}">${n} (${v})</button>`).join('');
+  let inner;
+  if(!list.length) inner = `<div class="empty">No cards here. ${deck.filter === 'again' ? 'Nothing to review. Nice!' : ''} <a href="#" id="allCards">Show all cards</a></div>`;
+  else if(deck.list) inner = `<div class="flist">${list.map(k => `<details><summary>${esc(k.q)} <span class="tag ${cardState(k.id)}">${cardState(k.id) === 'again' ? 'review' : cardState(k.id)}</span></summary><div class="fa">${k.a}</div>
+      <div class="toolbar"><button data-rate="known" data-id="${k.id}">✓ I knew it</button><button data-rate="again" data-id="${k.id}">↻ Review again</button></div></details>`).join('')}</div>`;
+  else{
+    const k = list[deck.i], st = cardState(k.id);
+    inner = `<div class="fcard">
+      <div class="jh" style="display:flex;gap:8px;align-items:center"><span class="tag">${esc(k.cat)}</span><span class="tag ${st}">${st === 'again' ? 'to review' : st}</span><span class="saved" style="margin-left:auto">${deck.i + 1} / ${list.length}</span></div>
+      <div class="fq">${esc(k.q)}</div>
+      ${deck.shown ? `<div class="fa">${k.a}</div>
+        <div class="toolbar" style="margin-top:16px"><button class="primary" data-rate="known" data-id="${k.id}">✓ I knew it <kbd>1</kbd></button><button data-rate="again" data-id="${k.id}">↻ Review again <kbd>2</kbd></button></div>`
+      : `<p class="crumbs">Answer it out loud first, as you would in the interview. Then check.</p><button class="primary" id="showAns">Show answer <kbd>Space</kbd></button>`}
+    </div>
+    <nav class="pn"><a href="#" id="prevCard">← Previous</a><a href="#" id="nextCard">Next →</a></nav>`;
+  }
+  main.innerHTML = head + `<h1>Flashcards</h1>` + reviseTabs('cards') + `
+    <div class="chips">${chips}
+      <button id="shuffleBtn" style="margin-left:auto">${deck.order ? 'In order' : 'Shuffle'}</button>
+      <button id="viewBtn">${deck.list ? 'Card view' : 'List view'}</button></div>` + inner;
+  main.querySelectorAll('.chips button[data-f]').forEach(b => b.addEventListener('click', () => { deck.filter = b.dataset.f; deck.i = 0; deck.shown = false; renderRevise('cards'); }));
+  $('#shuffleBtn').addEventListener('click', () => {
+    if(deck.order) deck.order = null;
+    else{ const ids = CARDS.map(k => k.id); for(let j = ids.length - 1; j > 0; j--){ const r = Math.floor(Math.random() * (j + 1)); [ids[j], ids[r]] = [ids[r], ids[j]]; } deck.order = ids; }
+    deck.i = 0; deck.shown = false; renderRevise('cards');
+  });
+  $('#viewBtn').addEventListener('click', () => { deck.list = !deck.list; renderRevise('cards'); });
+  $('#allCards')?.addEventListener('click', e => { e.preventDefault(); deck.filter = 'all'; renderRevise('cards'); });
+  $('#showAns')?.addEventListener('click', () => { deck.shown = true; renderRevise('cards'); });
+  $('#prevCard')?.addEventListener('click', e => { e.preventDefault(); stepCard(-1); });
+  $('#nextCard')?.addEventListener('click', e => { e.preventDefault(); stepCard(1); });
+  main.querySelectorAll('[data-rate]').forEach(b => b.addEventListener('click', () => {
+    const before = deckCards().length;
+    rateCard(b.dataset.id, b.dataset.rate);
+    if(deck.list){ renderRevise('cards'); return; }
+    const after = deckCards().length;
+    deck.shown = false;
+    if(after === before) deck.i = (deck.i + 1) % Math.max(after, 1);   // card stayed in this list → move on
+    else if(deck.i >= after) deck.i = 0;                               // card left the list → next one slid into place
+    renderRevise('cards');
+  }));
+}
+function stepCard(d){
+  const n = deckCards().length; if(!n) return;
+  deck.i = (deck.i + d + n) % n; deck.shown = false; renderRevise('cards');
+}
+document.addEventListener('keydown', e => {
+  if(location.hash !== '#revise/cards' || deck.list) return;
+  const t = e.target; if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'BUTTON' && e.key === ' ')) return;
+  if(e.key === ' '){ e.preventDefault(); if(!deck.shown){ deck.shown = true; renderRevise('cards'); } }
+  else if(e.key === 'ArrowRight') stepCard(1);
+  else if(e.key === 'ArrowLeft') stepCard(-1);
+  else if(deck.shown && (e.key === '1' || e.key === '2')){ $(`[data-rate="${e.key === '1' ? 'known' : 'again'}"]`)?.click(); }
+});
+
 /* ---------------------------------------------------------- import/export */
 function stamp(){ return new Date().toISOString().slice(0, 10); }
 function exportJson(){
   state.lastBackup = Date.now(); saveNow();
-  download(`java-streams-practice-backup-${stamp()}.json`, JSON.stringify({v:1, exportedAt:new Date().toISOString(), progress:state.progress, custom:state.custom, deleted:state.deleted || {}, playground:state.playground ?? null, playgroundAt:state.playgroundAt || 0}, null, 2), 'application/json');
+  download(`java-streams-practice-backup-${stamp()}.json`, JSON.stringify({v:1, exportedAt:new Date().toISOString(), progress:state.progress, custom:state.custom, deleted:state.deleted || {}, lessons:state.lessons || {}, cards:state.cards || {}, playground:state.playground ?? null, playgroundAt:state.playgroundAt || 0}, null, 2), 'application/json');
   toast('Backup downloaded');
 }
 function exportMd(){
@@ -1686,9 +2757,6 @@ $('#themeBtn').addEventListener('click', () => {
   state.theme = state.theme === null ? 'light' : state.theme === 'light' ? 'dark' : null;
   applyTheme(); saveNow(); toast('Theme: ' + (state.theme || 'follow system'));
 });
-$('#exportBtn').addEventListener('click', exportJson);
-$('#mdBtn').addEventListener('click', exportMd);
-$('#importBtn').addEventListener('click', () => $('#importFile').click());
 $('#importFile').addEventListener('change', e => { if(e.target.files[0]) importJson(e.target.files[0]); e.target.value = ''; });
 $('#menuBtn').addEventListener('click', () => side.classList.toggle('open'));
 $('#randomBtn').addEventListener('click', () => {
@@ -1708,8 +2776,12 @@ function route(keepScroll){
   else if(v === 'setup') renderSetup();
   else if(v === 'play') renderPlay();
   else if(v === 'sync') renderSync();
+  else if(v === 'learn') renderLearn(arg);
+  else if(v === 'revise') renderRevise(arg);
   else renderHome();
   renderSidebar(); renderHeader();
+  const section = (v === 'q' || v === 'topic') ? '' : v;
+  document.querySelectorAll('#topnav [data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === section));
   side.classList.remove('open');
   window.scrollTo(0, keepScroll === true ? y : 0);
 }
