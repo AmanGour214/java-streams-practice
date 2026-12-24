@@ -6,6 +6,9 @@ each with expected output, a hint and a reference solution.
 
 **Open it:** https://amangour214.github.io/java-streams-practice/
 
+**Kafka notes:** https://amangour214.github.io/java-streams-practice/kafka/, my Kafka interview notes with flashcards and small demos.
+To update them, edit `kafka/kafka-notes.md` and run `python3 kafka/build-html.py`.
+
 ## What it does
 
 - Write your solution under each question; code, notes and status save as you type.
