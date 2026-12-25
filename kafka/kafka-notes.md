@@ -1958,7 +1958,28 @@ consumer.subscribe(List.of("orders"), new ConsumerRebalanceListener() {
 
 ### Interview answer
 
-> "A rebalance is when Kafka redistributes partitions among the consumers in a group. It's triggered when a consumer joins, leaves, crashes and stops heartbeating within `session.timeout.ms`, or gets stuck and doesn't call `poll()` within `max.poll.interval.ms`, and also when partitions are added to a subscribed topic. With the classic eager protocol, every consumer gives up all its partitions, so the whole group stops consuming until the new assignment is in place. That causes pauses, rising lag, duplicate processing of uncommitted records, and rebalance storms during rolling deploys. The cooperative sticky assignor fixes most of that by only moving the partitions that need to move while everyone else keeps consuming, and Kafka 4.0's new consumer protocol improves it further. Static membership, using `group.instance.id`, lets a consumer restart within the session timeout without triggering a rebalance at all. In code, we use a `ConsumerRebalanceListener` to commit offsets in `onPartitionsRevoked`. To avoid unnecessary rebalances, we keep processing time under `max.poll.interval.ms`, tune heartbeats, close consumers cleanly, and make processing idempotent."
+> "A rebalance is when Kafka reshuffles which consumer reads which partition in a group. It's triggered when a consumer joins, leaves, or crashes and stops heartbeating within `session.timeout.ms`, or gets stuck and doesn't call `poll()` within `max.poll.interval.ms`. It also happens when partitions are added to a subscribed topic.
+>
+> With the eager protocol, every consumer gives up all its partitions, all consumers re-join the group, get a new assignment, and then resume. During that time the whole group stops consuming, so lag increases, and uncommitted records get processed again. Rolling deploys can even cause rebalance storms.
+>
+> The cooperative sticky assignor solves most of this: only the partitions that need to move are revoked. For example, if A and B have three partitions each and C joins, A gives up one and B gives up one, and those go to C, while A and B keep processing the rest. So the group never fully stops.
+>
+> Static membership, using `group.instance.id`, goes further: a consumer that restarts within the session timeout gets its partitions back with no rebalance at all. In code, we commit offsets in `onPartitionsRevoked`.
+>
+> To avoid unnecessary rebalances, we keep processing time under `max.poll.interval.ms`, tune heartbeats, close consumers cleanly, and make processing idempotent."
+
+### Mistakes I made
+
+- Said every consumer "gives up and **design** all its partitions." Say "gives up (**revokes**) all its partitions."
+- Said "then it will get **restarted**." Consumers don't restart: they **re-join**, get a **new assignment**, and **resume**.
+- Described the eager problem only as duplicates and lag. Lead with: **the whole group stops consuming**. Bonus: **rebalance storms** in rolling deploys.
+- Said cooperative sticky applies "**only when a new consumer joins**." It applies to **any** change. The point is **only partitions that need to move are revoked**, and others keep reading.
+- Tangled example ("only P3 and B from P3"). Say: "A and B have 3 each, C joins, **A gives up one and B gives up one**, those go to C, and A and B keep processing the rest."
+- Said "keep processing under time, max poll interval." Say "keep **processing time under `max.poll.interval.ms`** (e.g. smaller `max.poll.records`)."
+- Said "close consumer **clearly**." It's "close the consumer **cleanly**" (`close()` leaves the group immediately).
+- Said "or added to subscribe the topic." Say "partitions **added to a subscribed topic**, or the **subscription changes**."
+- **Forgot static membership** (`group.instance.id`: restart within `session.timeout.ms` → no rebalance). It's a must-say point.
+- **Forgot the rebalance listener**: commit offsets in **`onPartitionsRevoked`**.
 
 ### Likely interview questions
 
