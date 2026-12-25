@@ -1780,6 +1780,66 @@ Same crash (got 100–109, processed 100–104, crashed): **auto** → result de
 
 > "With auto commit, the default, the consumer commits every five seconds inside `poll()` for the records returned by previous polls. It's simple, but it doesn't know whether those records were processed: in a synchronous loop the worst case is a few seconds of duplicates, but with asynchronous processing it can commit too early and lose messages. With manual commit, we set `enable.auto.commit=false` and call `commitSync` or `commitAsync` right after processing, which gives full control and a reliable at-least-once guarantee for a bit more code. For anything important or asynchronous, manual commit is the safer choice."
 
+**In a Spring Kafka consumer I never call `commitSync()` or `commitAsync()`, but it's still manual commit. How?**
+
+**Spring calls `commitSync()` for you**, right after your listener method finishes. Your code decides *whether* a message is done (return normally or throw), and Spring does the commit.
+
+Three layers make this work:
+
+1. **Auto commit off:** the consumer config sets `enable.auto.commit=false` (a shared config library can hard-code this, in which case an `enableAutoCommit` property is simply ignored).
+2. **The container factory's ack mode decides when to commit.** With `AckMode.RECORD`, Spring commits **offset + 1** for each record **after the listener returns normally**, synchronously by default.
+3. **Your method only processes.** Spring's **listener container runs the poll loop**:
+
+```
+while (running) {
+    records = consumer.poll(...)
+    for each record:
+        listener(record)                      ← your @KafkaListener method
+        if it returned normally:
+            consumer.commitSync(offset + 1)   ← AckMode.RECORD
+}
+```
+
+That's **process → commit = at-least-once**.
+
+**How the method ends decides the offset:**
+
+| Listener outcome | Offset |
+|---|---|
+| Processed successfully, returns | Committed |
+| Deliberately skipped (empty message, invalid JSON, "already done," a permanent refusal) → logs and `return` | Committed (skipped on purpose, not retried) |
+| Temporary failure (database/downstream service down) → `throw` | Handed to the retry mechanism |
+
+So **`return` = "finished with this message, commit it"**, even when it wasn't processed. Permanent errors should return (retrying can never succeed and only fills the DLT). Temporary errors should throw.
+
+**`@RetryableTopic`** (e.g. `attempts = 4`, backoff 2 s × 2): when the listener throws, Spring publishes the message to a **retry topic** (`<topic>-retry-0`, …), **commits the original offset** (so the main partition isn't blocked), retries after 2 s, 4 s, 8 s, then sends it to the **dead letter topic** (`<topic>-dlt`). That's the poison-pill pattern (retry → DLT → move on) done by Spring.
+
+**Plain Kafka vs. Spring Kafka:**
+
+| Plain Kafka client | Spring Kafka |
+|---|---|
+| You write the `poll()` loop | The listener container runs it |
+| `enable.auto.commit=true` | Usually `false` |
+| You call `commitSync()` after processing | `AckMode.RECORD` / `BATCH`: Spring commits after the method returns |
+| You commit exactly when you decide | `AckMode.MANUAL` / `MANUAL_IMMEDIATE`: take an `Acknowledgment` parameter and call `ack.acknowledge()` |
+| You write retry/DLQ logic | `@RetryableTopic` or error handlers |
+
+**Spring ack modes:**
+
+| Ack mode | Offset committed |
+|---|---|
+| `RECORD` | After each record's listener returns |
+| `BATCH` (Spring's default) | After all records from one `poll()` are processed |
+| `TIME` / `COUNT` | After a time interval / number of records |
+| `MANUAL` | When you call `ack.acknowledge()`, committed with the next batch |
+| `MANUAL_IMMEDIATE` | When you call `ack.acknowledge()`, committed right away |
+
+**Watch out:** with `MANUAL` / `MANUAL_IMMEDIATE`, the listener **must** take an `Acknowledgment` and call `ack.acknowledge()`, or nothing is ever committed.
+
+**Side lesson:** two identical `@KafkaListener` beans on the same topic with the same group ID start **two consumers in one group**, so they **split the partitions**. It works if the code is identical, but editing only one makes half the messages behave differently.
+
+> "We use Spring Kafka, so we don't call `commitSync` ourselves. Auto commit is disabled, and the listener container uses `AckMode.RECORD`, so Spring commits each record's offset synchronously after the listener returns successfully. That gives at-least-once processing. For messages we deliberately don't retry, like invalid JSON or a permanent refusal, we log and return, so the offset is still committed. For transient failures we throw, and `@RetryableTopic` sends the message to retry topics with exponential backoff and finally to a dead letter topic, so one bad message never blocks the partition. If we needed to control the commit point inside the method, we'd use `MANUAL_IMMEDIATE` and call `acknowledgment.acknowledge()`."
+
 ### Likely interview questions
 
 - **What does committing an offset mean, and where is it stored?** → Saving the group's next offset to read, per partition, in `__consumer_offsets`.
@@ -1792,6 +1852,9 @@ Same crash (got 100–109, processed 100–104, crashed): **auto** → result de
 - **What offset do you commit after processing offset 41?** → 42.
 - **How do you avoid reprocessing when partitions are reassigned?** → Commit in `onPartitionsRevoked` of a `ConsumerRebalanceListener`.
 - **Exactly-once processing into a database?** → Store results and offsets in the same DB transaction and `seek()` on start-up, or make processing idempotent.
+- **How does Spring Kafka commit offsets if you never call `commitSync()`?** → Auto commit is off, and the listener container commits for you based on the ack mode. With `AckMode.RECORD`, it commits each record's offset + 1 synchronously after the listener returns normally.
+- **`AckMode.RECORD` vs. `MANUAL_IMMEDIATE`?** → `RECORD`: Spring commits after the listener returns. `MANUAL_IMMEDIATE`: you take an `Acknowledgment` and call `ack.acknowledge()`, and it commits right away.
+- **In a Spring listener, what happens to the offset if you `return` vs. `throw`?** → Return: committed (even if you skipped the message). Throw: handed to the error handler / `@RetryableTopic` (retry topics, then DLT), and the original offset is committed after forwarding.
 
 ---
 
