@@ -2209,3 +2209,112 @@ RF 3 = **3× disk** plus extra network traffic. That's why 3 (not 5 or 7) is the
 - **What is a preferred leader?** → The first replica in the list. Kafka moves leadership back to it to keep load balanced.
 - **Is replication a backup?** → No. Deletes, bad data and retention apply to every replica.
 - **What does an under-replicated partition mean?** → The ISR has fewer replicas than the full replica list, so some copies are behind.
+
+## 5.2 In-sync replicas (ISR) in depth
+
+### Explanation
+
+The **ISR (in-sync replicas)** is the list of replicas of a partition that are **fully caught up** with the leader. The **leader is always in it**.
+
+```
+orders-0   Replicas: 1,2,3   Isr: 1,2,3   ← all healthy
+orders-0   Replicas: 1,2,3   Isr: 1,3     ← broker 2 has fallen behind
+```
+
+Think of a **group trek**: the guide (leader) walks ahead, anyone keeping up is "in sync", and someone who stops too long is marked "behind" until they catch up.
+
+#### When is a follower "in sync"?
+
+It's **time-based**: `replica.lag.time.max.ms=30000` (30 s). A follower stays in the ISR if it has **caught up to the end of the leader's log at least once in the last 30 seconds**.
+
+Old Kafka used a message count (`replica.lag.max.messages`, removed). During a traffic burst every healthy follower was briefly "1,000 behind" and got kicked out. Time asks "are you keeping up?", not "are you behind this second?"
+
+#### Why followers drop out
+
+Broker **crash/restart**, **slow disk** or overload, long **GC pause**, **network** trouble. Once caught up, the follower is **added back automatically**. The **leader** decides shrink/expand and reports it to the **controller**, which stores it in cluster metadata.
+
+#### Why the ISR matters
+
+1. **`acks=all` waits for the ISR only**, not every replica, so one slow broker doesn't freeze writes.
+2. **A new leader is chosen from the ISR**, because those replicas have every acknowledged message (choosing outside it = unclean election, 5.4).
+
+#### The danger: ISR shrinks to just the leader
+
+`Replicas: 1,2,3  Isr: 1` → `acks=all` now waits for only the leader, which is **no safer than `acks=1`**.
+
+#### `min.insync.replicas`
+
+"Don't accept an `acks=all` write unless at least this many replicas are in sync." If the ISR is smaller, the producer gets **`NotEnoughReplicasException`** and the write is **rejected**. Kafka prefers stopping over silently risking data.
+
+- Applies only to **`acks=all`**. `acks=1`/`acks=0` writes still succeed.
+- **Reads still work.**
+- Default is **1** (no protection), so set it in production.
+
+| Brokers down (RF 3, min ISR 2, acks=all) | ISR | Writes | Data loss? |
+|---|---|---|---|
+| 0 | 3 | Work | No |
+| 1 | 2 | Work | No |
+| 2 | 1 | Rejected (`NotEnoughReplicas`) | No |
+
+- **Why not 3?** Any single broker restart stops all writes.
+- **Why not 1?** `acks=all` silently becomes `acks=1` when the ISR shrinks.
+- Rule of thumb: **min.insync.replicas = RF − 1**, always **less than RF**.
+
+#### Monitoring
+
+| Signal | Meaning |
+|---|---|
+| **UnderReplicatedPartitions** | ISR smaller than replica list. Should be **0** |
+| **UnderMinIsrPartitionCount** | ISR below min ISR: `acks=all` writes are **failing** |
+| **IsrShrinksPerSec / IsrExpandsPerSec** | Replicas flapping in and out: slow/overloaded broker |
+
+`kafka-topics.sh --describe --under-replicated-partitions` and `--under-min-isr-partitions` show them from the CLI.
+
+### Points to tell the interviewer
+
+#### Must say
+
+- **ISR** = replicas **fully caught up** with the leader. **Leader is always in it**
+- In sync = caught up to leader's log end within **`replica.lag.time.max.ms` (30 s)**. **Time-based**, not message count
+- Drops out on crash, slow disk, GC pause, network. **Rejoins automatically** when caught up
+- **`acks=all` waits for the ISR**, not all replicas, so a slow follower doesn't block writes
+- **New leader is chosen from the ISR**, so no acknowledged data is lost
+- **Danger:** ISR can shrink to only the leader, making `acks=all` ≈ `acks=1`
+- **`min.insync.replicas`**: if ISR is smaller, `acks=all` writes fail with **`NotEnoughReplicasException`**
+- Standard: **RF 3 + min ISR 2 + acks=all** → survives 1 broker down; with 2 down writes stop but **no data loss**
+
+#### Good to add
+
+- Time-based because a message count kicked out healthy followers during **traffic bursts**
+- **Leader** shrinks/expands the ISR, **controller** records it
+- min ISR affects **only `acks=all`** producers. **Reads keep working**. Default is **1**
+- **Why not min ISR = RF?** One broker restart blocks writes. Rule: **RF − 1**
+- Monitor **UnderReplicatedPartitions** (should be 0) and **UnderMinIsrPartitionCount**
+
+#### One-line scripts
+
+- "The ISR is the set of replicas fully caught up with the leader, and the leader is always in it."
+- "`acks=all` doesn't mean all replicas, it means all *in-sync* replicas."
+- "`min.insync.replicas` makes Kafka refuse a write rather than store it with too few copies."
+- "RF 3, min ISR 2 and `acks=all` tolerates one broker failure with zero impact and zero data loss."
+
+### Interview answer
+
+> "The ISR, or in-sync replicas, is the set of replicas that are fully caught up with the leader, and the leader is always part of it. A follower stays in sync as long as it has caught up to the end of the leader's log within `replica.lag.time.max.ms`, 30 seconds by default. If it falls behind because of a crash, a slow disk or a GC pause, the leader removes it from the ISR and adds it back once it catches up. The ISR matters for two reasons. First, with `acks=all` the leader waits only for the replicas in the ISR, so one slow broker doesn't block writes. Second, when a leader fails, the new leader is chosen from the ISR, so no acknowledged data is lost. The risk is that the ISR can shrink to just the leader, which makes `acks=all` no safer than `acks=1`. That's why we set `min.insync.replicas`: if the ISR is smaller than that, `acks=all` writes are rejected with `NotEnoughReplicasException` instead of being stored with too few copies. The usual production setup is replication factor 3, `min.insync.replicas` 2 and `acks=all`. That tolerates one broker failure without any impact, and if two fail, writes stop rather than risking data loss."
+
+### Mistakes I made
+
+### My questions
+
+### Likely interview questions
+
+- **What is the ISR?** → The replicas fully caught up with the leader, including the leader.
+- **When is a follower removed from the ISR?** → When it hasn't caught up to the leader's log end within `replica.lag.time.max.ms` (30 s).
+- **Why is it time-based and not message-count based?** → Traffic bursts would wrongly kick out healthy followers.
+- **Does `acks=all` wait for all replicas?** → No, for all replicas in the ISR.
+- **What does `min.insync.replicas` do?** → Rejects `acks=all` writes when the ISR is smaller than this number.
+- **RF 3, min ISR 2, two brokers down: what happens?** → `acks=all` writes fail with `NotEnoughReplicasException`. Reads work, no data lost.
+- **Why not set `min.insync.replicas` equal to RF?** → A single broker restart would block all writes.
+- **Does `min.insync.replicas` affect `acks=1` producers?** → No, only `acks=all`.
+- **Why choose the new leader from the ISR?** → ISR replicas have every acknowledged message.
+- **What is an under-replicated partition and why monitor it?** → ISR smaller than the replica list. Early warning before data is at risk.
