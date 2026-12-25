@@ -21,7 +21,7 @@ Each topic follows the same layout:
 | 2 | How Kafka stores data (topics, partitions, offsets, segments, retention) | Done |
 | 3 | Producers | Done |
 | 4 | Consumers | Done |
-| 5 | Reliability and replication | Next |
+| 5 | Reliability and replication | In progress |
 | 6 | Cluster management (ZooKeeper vs. KRaft) | |
 | 7 | Hands-on (Docker, CLI, simple producer/consumer) | |
 | 8 | Schemas (JSON, Avro, Protobuf, Schema Registry) | |
@@ -2092,3 +2092,120 @@ COMMIT;
 - **Can Kafka transactions give exactly-once when writing to a database?** → No. Store offsets in the same DB transaction, or use idempotent writes.
 - **What does "effectively once" mean?** → Delivered possibly more than once, but the effect is applied once thanks to idempotent processing.
 - **One message keeps failing and blocks the partition. What do you do?** → Retry a few times, send it to a dead letter topic, commit, move on.
+
+# Section 5: Reliability and replication
+
+## 5.1 Leaders, followers and how replication works
+
+### Explanation
+
+Brokers are ordinary machines: disks fail, servers crash, a zone can lose power. If a partition lived on only one broker, losing that broker would **lose the data** and **stop** reads and writes for it. **Replication** keeps **copies of each partition on several brokers**.
+
+The **replication factor (RF)** is set **per topic** and means "how many copies of each partition". RF 3 is the standard. Every partition then has 3 replicas, always on **3 different brokers**:
+
+```
+Topic "orders", 3 partitions, RF = 3
+
+            Broker 1        Broker 2        Broker 3
+orders-0    LEADER          follower        follower
+orders-1    follower        LEADER          follower
+orders-2    follower        follower        LEADER
+```
+
+- Replication is **per partition**. One replica is the **leader**, the rest are **followers**.
+- Every broker leads some partitions and follows others, so the load is **spread out**.
+- Two replicas of the same partition are **never** on the same broker.
+
+**Leader:** takes all writes, serves reads by default, tracks how far each follower has got, and decides when a write is safe for `acks=all`.
+**Followers:** copy the leader's log in the same order with the same offsets, and stand ready to take over.
+
+#### Followers pull, like consumers
+
+The leader does **not** push. Followers send the **same kind of fetch request a consumer uses**:
+
+```
+Follower ──"give me orders-0 FROM offset 1,205"──> Leader
+         <──── messages 1,205 … 1,230 ──────────
+Follower writes them, then asks again FROM 1,231
+```
+
+When a follower asks "from 1,231", the leader learns it **already has everything up to 1,230**. That's how the leader tracks progress, with no separate "ack" message.
+
+#### One write with `acks=all`
+
+1. Producer sends M to the leader. 2. Leader appends it at offset 1,230. 3. Followers fetch M and write it. 4. Their next fetch says "from 1,231". 5. Once all **in-sync** replicas have it, the leader replies **to the producer**: saved.
+
+With `acks=1` the leader replies after step 2, which is why it can lose data.
+
+#### Rack awareness
+
+Set `broker.rack=<rack or zone>` on each broker, and Kafka puts a partition's replicas in **different racks or zones**, so a zone outage leaves copies alive. Consumers can also read from a **follower in their own zone** with `replica.selector.class` (broker) and `client.rack` (consumer).
+
+#### Preferred leader
+
+The **first broker in the replica list** is the **preferred leader**. The **controller** picks leaders, not producers or consumers. After a failed broker comes back (as a follower), `auto.leader.rebalance.enable=true` (default) moves leadership back to it so load is even.
+
+#### Seeing it
+
+```
+kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic orders
+
+Partition: 0  Leader: 1  Replicas: 1,2,3  Isr: 1,2,3
+```
+
+**Leader** = current leader, **Replicas** = all copies (first = preferred), **Isr** = copies that are in sync. If Isr is shorter than Replicas, the partition is **under-replicated**.
+
+#### Replication is not a backup
+
+Deleting a topic, writing bad data, and retention all apply to **every** replica. Replication protects against **hardware failure**, not **mistakes**.
+
+#### The cost
+
+RF 3 = **3× disk** plus extra network traffic. That's why 3 (not 5 or 7) is the usual balance.
+
+### Points to tell the interviewer
+
+- Replication = **copies of each partition** on **different brokers**, so a broker failure loses **no data** and causes **no downtime**
+- **Replication factor** is **per topic**, usually **3**
+- **One leader** per partition (all writes, reads by default). **Followers** copy the log, same order and offsets, and can take over
+- Leadership is **spread across brokers**. Replicas of one partition are **never on the same broker**
+- **Followers pull** with fetch requests, like consumers. The **fetch offset** tells the leader how far they've copied
+- `acks=all`: leader replies **to the producer** only after **all in-sync replicas** have the message
+- **Rack awareness** (`broker.rack`) spreads replicas across zones. `client.rack` lets consumers read from a nearby follower
+- **Preferred leader** = first in the replica list, chosen by the controller. Leadership moves back after recovery
+- **Not a backup**: deletes, bad data and retention hit every replica
+
+### Interview answer
+
+> "Kafka replicates each partition across multiple brokers, so if a broker fails we don't lose data and the partition stays available. How many copies we keep is the replication factor, which is set per topic, and three is the standard. Out of those three replicas, one is the leader, which handles all writes and, by default, all reads. The other two are followers on different brokers, and they keep an exact copy of the leader's log, same order and same offsets, so one of them can take over if the leader fails. Leadership is spread out, so each broker is the leader for some partitions and a follower for others.
+>
+> Followers copy data by pulling, the same way a consumer polls. A follower sends a fetch request saying 'give me data from offset 1,231', the leader sends back everything from there, and the follower writes it to its own log. That fetch offset also tells the leader how far each follower has caught up. So with `acks=all`, the leader waits until all the in-sync replicas have fetched the message, and only then replies to the producer that the write is saved.
+>
+> One thing I'd point out: replication isn't a backup. If someone deletes a topic, writes bad data, or retention removes old messages, that happens on every replica. Replication protects us against hardware failure, not against mistakes."
+
+### Mistakes I made
+
+- **"Leader will reply to all its followers."** No. The leader replies **to the producer**, and only after all in-sync replicas have the message.
+- **"Whoever the first consumer is becomes the leader."** No. Consumers have nothing to do with it. The **controller** picks the leader, normally the **first broker in the replica list** (the preferred leader).
+- **"The follower asks for offset 1 to 100."** A follower asks **"from offset X"**, not for a range. The leader sends what it has from there, and that offset tells the leader how far the follower got.
+- **"The leader waits for the follower to reply back."** Followers don't send a separate ack. The leader knows they have the message from their **next fetch offset**.
+- **"With RF 3 the leader waits for all three."** It waits for all **in-sync** replicas, which can be fewer than RF. `min.insync.replicas` sets the minimum (Part 2).
+- **"It does not fail, lose the data."** Say both benefits clearly: **no data loss** *and* **stays available**, because a follower takes over.
+- **"Data will be written from all the places" (retention).** Meant **deleted from all replicas**. Say it as: deletes, bad data and retention apply to **every** replica, so it's not a backup.
+- "Browsers" → **brokers** (slip of the tongue, but interviewers notice).
+- Missed: replicas of one partition are **never on the same broker**, leadership is **spread across brokers**, followers keep the **same order and offsets**. Good-to-add: rack awareness, preferred leader, `--describe` Isr column, 3× disk cost.
+
+### My questions
+
+### Likely interview questions
+
+- **What is the replication factor?** → The number of copies of each partition, set per topic. Usually 3.
+- **What's the difference between a leader and a follower?** → The leader handles writes (and reads by default). Followers copy its log and can take over.
+- **Does the leader push data to followers?** → No. Followers pull it with fetch requests, like consumers.
+- **How does the leader know how far each follower has copied?** → From the offset in each follower's fetch request.
+- **Can two replicas of a partition be on the same broker?** → No. Replicas are always on different brokers.
+- **What is rack awareness?** → Setting `broker.rack` so replicas are spread across racks or availability zones.
+- **Can consumers read from followers?** → Yes, with `replica.selector.class` and `client.rack`. By default they read from the leader.
+- **What is a preferred leader?** → The first replica in the list. Kafka moves leadership back to it to keep load balanced.
+- **Is replication a backup?** → No. Deletes, bad data and retention apply to every replica.
+- **What does an under-replicated partition mean?** → The ISR has fewer replicas than the full replica list, so some copies are behind.
