@@ -239,6 +239,14 @@ input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid 
 .bar-top input{width:min(320px,100%)}
 .bar-top a.home{font-size:14px;text-decoration:none;white-space:nowrap}
 #jump{max-width:260px}
+.bar-top .views{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-top:0}
+.views span{font-size:14px;color:var(--mute);flex:none;margin-right:4px}
+.views button{flex:none;min-height:36px;padding:0 14px;border-radius:20px;font-size:14px}
+.views button small{color:var(--mute);margin-left:6px;font-size:12px}
+.views button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.views button[aria-pressed=true] small{color:inherit;opacity:.8}
+body.focus .tabs,body.focus .sec-intro,body.focus .soon:not(#empty){display:none}
+body.focus .card{margin-bottom:18px}
 
 /* roadmap */
 .road{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:18px;padding:0;list-style:none}
@@ -392,6 +400,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     <input id="q" type="search" placeholder="Search notes, e.g. offset" aria-label="Search notes">
     <select id="jump" aria-label="Jump to topic"><option value="">Jump to topic…</option></select>
   </div>
+  <div class="wrap views" id="views" role="toolbar" aria-label="What to show in every topic"><span>Show</span></div>
 </div>
 
 <section class="band">
@@ -490,7 +499,7 @@ function cardHTML(t) {
   const tabs = parts.map((p, i) =>
     `<button role="tab" id="tab-${t.id}-${i}" aria-selected="${i === 0}" data-tab="${i}">${LABEL[p.kind]}</button>`).join("");
   const panes = parts.map((p, i) =>
-    `<div class="pane ${p.kind}" role="tabpanel" data-i="${i}" ${i ? "hidden" : ""}>${paneHTML(t, p)}</div>`).join("");
+    `<div class="pane ${p.kind}" role="tabpanel" data-i="${i}" data-kind="${p.kind}" ${i ? "hidden" : ""}>${paneHTML(t, p)}</div>`).join("");
   return `<article class="card ${learned[t.id] ? "ok" : ""}" id="${t.id}">
     <div class="card-top"><h3><small>Topic ${t.num}</small>${esc(t.title)}</h3>
     <button class="learn" data-learn="${t.id}">${learned[t.id] ? "Learned" : "Mark as learned"}</button></div>
@@ -562,15 +571,35 @@ document.addEventListener("change", e => {
   }
 });
 
-/* ---------- search ---------- */
+/* ---------- view filter + search ---------- */
+const VIEWS = [["all","Everything"],["answer","Interview answers"],["points","Key points"],["mistakes","My mistakes"],
+  ["questions","My questions"],["likely","Practice Q&A"],["explain","Explanations"]];
 const cards = $$(".card").map(c => ({el: c, text: c.textContent.toLowerCase(), panes: $$(".pane", c)}));
-$("#q").addEventListener("input", e => {
-  const q = e.target.value.trim().toLowerCase();
+let view = load("kn-view", "all");
+if (!VIEWS.some(v => v[0] === view)) view = "all";
+$("#views").insertAdjacentHTML("beforeend", VIEWS.map(([k, label]) => {
+  const n = k === "all" ? cards.length : cards.filter(c => c.panes.some(p => p.dataset.kind === k)).length;
+  return `<button type="button" data-view="${k}" aria-pressed="${k === view}">${label}<small>${n}</small></button>`;
+}).join(""));
+
+function showTab(card) {
+  const sel = $('[data-tab][aria-selected="true"]', card.el);
+  card.panes.forEach(p => p.hidden = sel ? p.dataset.i !== sel.dataset.tab : p.dataset.i !== "0");
+}
+
+function applyFilters() {
+  const q = $("#q").value.trim().toLowerCase();
+  document.body.classList.toggle("focus", view !== "all");
   let shown = 0;
   cards.forEach(c => {
-    const hit = !q || c.text.includes(q);
+    const pane = view === "all" ? null : c.panes.find(p => p.dataset.kind === view);
+    const has = view === "all" || !!pane;
+    const text = pane ? pane.textContent.toLowerCase() : c.text;
+    const hit = has && (!q || text.includes(q));
     c.el.style.display = hit ? "" : "none";
     if (hit) shown++;
+    if (view === "all") showTab(c);
+    else c.panes.forEach(p => p.hidden = p !== pane);
     c.panes.forEach(p => {
       const b = $(`[data-tab="${p.dataset.i}"]`, c.el);
       if (b) b.classList.toggle("hit", !!q && p.textContent.toLowerCase().includes(q));
@@ -578,10 +607,26 @@ $("#q").addEventListener("input", e => {
   });
   $$(".sec").forEach(s => {
     const any = $$(".card", s).some(c => c.style.display !== "none");
-    s.style.display = !q || any ? "" : "none";
+    s.style.display = (!q && view === "all") || any ? "" : "none";
   });
+  const label = VIEWS.find(v => v[0] === view)[1].toLowerCase();
+  $("#empty").textContent = q
+    ? `No topic matches "${$("#q").value.trim()}"${view === "all" ? "" : " in " + label}.`
+    : `No topics have ${label} yet.`;
   $("#empty").style.display = shown ? "none" : "block";
+}
+
+$("#views").addEventListener("click", e => {
+  const b = e.target.closest("[data-view]");
+  if (!b) return;
+  view = b.dataset.view;
+  save("kn-view", view);
+  $$("[data-view]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  applyFilters();
+  $("#learn").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
 });
+$("#q").addEventListener("input", applyFilters);
+applyFilters();
 
 /* ---------- revision deck ---------- */
 const deckAll = topics.flatMap(t => t.parts.filter(p => p.kind === "likely")
