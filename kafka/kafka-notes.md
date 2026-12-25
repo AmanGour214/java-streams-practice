@@ -1733,7 +1733,30 @@ consumer.subscribe(List.of("orders"), new ConsumerRebalanceListener() {
 
 ### Interview answer
 
-> "Committing an offset saves the group's position in `__consumer_offsets`, and the committed value is the next offset to read. The key decision is ordering: if you process and then commit, a crash causes reprocessing, which is at-least-once. If you commit and then process, a crash can lose messages, which is at-most-once. Most systems process first and make processing idempotent. By default, auto commit is on and commits every five seconds inside `poll()`, for the records returned by the previous poll. That's fine for a simple synchronous loop, but if records are processed asynchronously, offsets can be committed before processing finishes, so messages can be lost. For more control we disable auto commit and commit manually: `commitSync` blocks and retries, `commitAsync` is faster but doesn't retry, because a late retry could move the offset backwards. A common pattern is `commitAsync` in the loop and `commitSync` on shutdown and in the rebalance listener's `onPartitionsRevoked`. When committing specific offsets, you commit the last processed offset plus one."
+> "A committed offset is the consumer group's position in a partition: the next offset to read. It's stored in the `__consumer_offsets` topic, per group and partition, so after a restart or a rebalance, whichever consumer gets that partition continues from there.
+>
+> The key decision is the order. If the consumer processes first and then commits, a crash in the middle means some records are processed again: duplicates, but no data loss. That's at-least-once. If it commits first and then processes, a crash after the commit skips those records, so data can be lost. That's at-most-once.
+>
+> There are two ways to commit. Auto commit is the default: `enable.auto.commit=true`, and every `auto.commit.interval.ms`, five seconds by default, the consumer commits inside `poll()` for the records returned by the previous poll. In a simple synchronous loop that's at-least-once, but if records are processed asynchronously, it can commit before they're processed and lose messages.
+>
+> With manual commit, we set `enable.auto.commit=false` and commit ourselves after processing, which gives full control. We use it for important data, along with idempotent processing to handle duplicates. `commitSync` blocks until the broker confirms and retries on errors, so it's reliable. `commitAsync` is faster but doesn't retry, because a late retry could move the offset backwards. The common pattern is `commitAsync` in the loop and `commitSync` on shutdown."
+
+Bonus lines: "When committing specific offsets, we commit the last processed offset plus one, and during a rebalance we commit in `onPartitionsRevoked`."
+
+### Mistakes I made
+
+- **Got the auto-commit timing backwards.** Said it's "**not** committed inside poll for the previous batch" and "commits **before** 5 seconds." Correct: it **is** committed **inside `poll()`**, for the **previous** poll's records, at the **first `poll()` after 5 s have passed** (polls before that don't commit).
+- Forgot the **auto-commit risk**: with **asynchronous** processing it can commit before records are processed → **message loss**.
+- Said the committed offset is "the position the consumer has consumed till." Precisely: the **next offset to read** (processed 41 → commit 42), stored **per group, per partition**.
+- Said "if a new consumer is joining the partition." Better: "after a **restart or rebalance**, whichever consumer in the group gets the partition continues from there."
+- Said "at least **one** / at most **one**." It's **at-least-once / at-most-once**.
+- For commit-first, said data is lost "if it crashes before processing." Be specific: the crash comes **after the commit**, before or during processing.
+- Said "**enable** auto commit interval ms." The interval is **`auto.commit.interval.ms`** (5 s). The switch is **`enable.auto.commit`**.
+- Said "**every** enterprise application uses manual commit." Say "for **important data** or **async processing**."
+- Said manual commit makes things **idempotent**. Separate concepts: manual commit controls **when** the offset is saved, idempotency is about **processing code** handling duplicates.
+- Said `commitSync` means "data will not lose." Data loss depends on committing **after processing**, not sync vs. async. `commitSync` **blocks until the broker confirms** and **retries**.
+- Said `commitAsync` is "fast, **no data**." Meant "**no retry**," because a late retry could **move the offset backwards**.
+- Bonus points to add: commit **offset + 1**, and commit in **`onPartitionsRevoked`**.
 
 ### My questions
 
