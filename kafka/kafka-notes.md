@@ -21,8 +21,8 @@ Each topic follows the same layout:
 | 2 | How Kafka stores data (topics, partitions, offsets, segments, retention) | Done |
 | 3 | Producers | Done |
 | 4 | Consumers | Done |
-| 5 | Reliability and replication | In progress |
-| 6 | Cluster management (ZooKeeper vs. KRaft) | |
+| 5 | Reliability and replication | Done |
+| 6 | Cluster management (ZooKeeper vs. KRaft) | Next |
 | 7 | Hands-on (Docker, CLI, simple producer/consumer) | |
 | 8 | Schemas (JSON, Avro, Protobuf, Schema Registry) | |
 | 9 | Ecosystem (Kafka Connect, Kafka Streams, ksqlDB) | |
@@ -2427,3 +2427,216 @@ With **`acks=1`**, the leader would already have said "saved", so those messages
 - **What happens to messages above the HW when the leader fails?** → They may be truncated, but they were never acknowledged (`acks=all`) or read.
 - **What is a leader epoch?** → A counter that increases on each leadership change, used to find safe truncation points.
 - **How is consumer lag measured?** → HW minus committed offset (LSO for `read_committed`).
+
+## 5.4 Broker failure and leader election
+
+### Explanation
+
+#### The controller notices
+
+The **controller** manages cluster metadata. In KRaft there are a few controller nodes (usually 3); one is **active**. Every broker sends it a **heartbeat**:
+
+```properties
+broker.heartbeat.interval.ms=2000     # heartbeat every 2 s
+broker.session.timeout.ms=9000        # no heartbeat for 9 s = broker dead
+```
+
+Like a guard's **roll call**: no answer for 9 seconds, you're marked absent and your duties are reassigned.
+
+#### A broker dies, step by step
+
+Broker 1 was **leader of orders-0** and **follower of orders-1**.
+
+```
+orders-0   Replicas: 1,2,3   Leader: 1   Isr: 1,2,3     ← before
+orders-0   Replicas: 1,2,3   Leader: 2   Isr: 2,3       ← after
+```
+
+1. Controller notices: no heartbeat for 9 s.
+2. For each partition broker 1 led, it picks a **new leader from the ISR** (next live in-sync replica in the list).
+3. It **bumps the leader epoch**.
+4. It **removes broker 1 from every ISR** (orders-1 just gets a smaller ISR).
+5. It **publishes new metadata**.
+6. Clients get `NOT_LEADER_OR_FOLLOWER` (or a connection error), **refresh metadata and retry** on the new leader. **Idempotence** stops retries from creating duplicates.
+
+Usually takes **a few seconds**.
+
+#### Clean vs unclean leader election
+
+**Clean** = new leader from the ISR, no acknowledged data lost. If **every ISR replica is dead** and only an out-of-sync one is alive:
+
+| Choice | Setting | Result |
+|---|---|---|
+| Wait | `unclean.leader.election.enable=false` (**default**) | Partition **offline** until an ISR replica returns. **No data loss** |
+| Use out-of-sync replica | `unclean.leader.election.enable=true` | **Available** quickly, missing messages **lost forever** |
+
+Consistency vs availability: keep **false** for payments/orders; maybe **true** for metrics/logs/clicks. With RF 3 + min ISR 2 this situation is rare.
+
+#### The dead broker comes back
+
+Returns as a **follower** → uses the **leader epoch** to find where its log diverges and **truncates** → **fetches** and catches up → **rejoins the ISR** → `auto.leader.rebalance.enable` later gives **preferred leadership** back.
+
+#### Planned restarts: controlled shutdown
+
+On a normal stop (SIGTERM) the broker tells the controller first, the controller **moves leadership away**, then the broker stops. **Almost no unavailability.** Rolling upgrades: **one broker at a time**, wait for under-replicated partitions = 0 before the next.
+
+#### Controller failure
+
+KRaft controllers form a **Raft quorum**. If the active one dies, the others **elect a new one** in seconds. Needs a **majority**: 3 → lose 1, 5 → lose 2 (hence odd numbers). Brokers **keep serving** existing leaders meanwhile; only metadata changes wait.
+
+#### Signals to watch
+
+| Metric | Healthy | If not |
+|---|---|---|
+| **OfflinePartitionsCount** | 0 | Partitions with **no leader**: no reads/writes |
+| **ActiveControllerCount** | Exactly 1 (cluster-wide) | 0 = no controller, >1 = badly wrong |
+| **UnderReplicatedPartitions** | 0 | Broker down or slow |
+| **UncleanLeaderElectionsPerSec** | 0 | Data may have been lost |
+
+### Points to tell the interviewer
+
+#### Must say
+
+- **Controller** detects failure through missed **heartbeats** (`broker.session.timeout.ms`, 9 s)
+- New leader is chosen **from the ISR** by the controller, **leader epoch bumped**, metadata published
+- Clients get **`NOT_LEADER_OR_FOLLOWER`**, **refresh metadata and retry**; **idempotence** prevents duplicates
+- **Unclean election** = out-of-sync replica becomes leader → available but **data lost**. **Off by default**
+- Returning broker: **follower → truncate (leader epoch) → catch up → rejoin ISR → preferred leader back**
+
+#### Good to add
+
+- Unclean election is the **consistency vs availability** trade-off (payments: off; metrics/logs: maybe on)
+- **Controlled shutdown** moves leadership first; rolling restarts **one broker at a time**
+- Controller failure: **Raft quorum** elects a new one; needs a **majority**, so odd counts
+- Watch **OfflinePartitionsCount = 0** and **ActiveControllerCount = 1**
+
+#### One-line scripts
+
+- "When a broker dies, the controller moves leadership of its partitions to in-sync replicas, and clients just refresh metadata and retry."
+- "Unclean leader election trades data loss for availability, and it's off by default."
+- "A controlled shutdown moves leadership away before the broker stops, so planned restarts are almost invisible."
+
+### Interview answer
+
+> "Brokers send heartbeats to the active controller, and if one misses them for `broker.session.timeout.ms`, the controller treats it as dead. For every partition that broker was leading, the controller elects a new leader from the in-sync replicas, bumps the leader epoch, removes the dead broker from the ISRs, and publishes the new metadata. Producers and consumers that were talking to the old leader get a not-leader error, refresh their metadata and retry against the new leader. With idempotence enabled, those retries don't create duplicates, so failover usually takes a few seconds and loses nothing acknowledged. Choosing from the ISR is a clean election. If no in-sync replica is alive, Kafka by default keeps the partition offline rather than electing an out-of-sync replica, because `unclean.leader.election.enable` is false. Turning it on trades data loss for availability. When the failed broker comes back, it rejoins as a follower, truncates any divergent data using the leader epoch, catches up and rejoins the ISR, and preferred leader election later moves leadership back. For planned restarts, a controlled shutdown moves leadership off the broker first, so there's almost no downtime."
+
+### Mistakes I made
+
+### My questions
+
+### Likely interview questions
+
+- **How does Kafka detect a dead broker?** → Missed heartbeats to the controller, after `broker.session.timeout.ms`.
+- **Who elects the new partition leader?** → The active controller.
+- **Where does the new leader come from?** → The ISR, so no acknowledged data is lost.
+- **What do producers do during failover?** → Get `NOT_LEADER_OR_FOLLOWER`, refresh metadata, retry. Idempotence prevents duplicates.
+- **What is unclean leader election?** → Electing an out-of-sync replica when no ISR replica is alive. Available, but data is lost. Off by default.
+- **When would you enable it?** → When availability matters more than losing some data (metrics, logs).
+- **What happens when the failed broker returns?** → Follower, truncates via leader epoch, catches up, rejoins ISR, later regains preferred leadership.
+- **What is controlled shutdown?** → Leadership is moved off the broker before it stops, so minimal unavailability.
+- **What happens if the controller fails?** → The KRaft quorum elects a new active controller. A majority must be alive.
+- **Which metrics show leadership problems?** → OfflinePartitionsCount (0) and ActiveControllerCount (exactly 1).
+
+## 5.5 Putting it together: a durable setup and failure scenarios
+
+### Explanation
+
+Durability is a **chain**: **producer → broker → consumer**. One weak link breaks it. `acks=all` is useless if the topic has RF 1, and RF 3 is useless if the consumer commits before processing.
+
+#### Broker / topic settings
+
+```properties
+default.replication.factor=3              # RF 3 for every topic
+min.insync.replicas=2                     # acks=all needs 2 copies
+unclean.leader.election.enable=false      # never elect an out-of-sync leader (default)
+broker.rack=<zone>                        # spread replicas across zones
+auto.create.topics.enable=false           # no surprise topics with weak settings
+```
+
+#### Producer settings
+
+```properties
+acks=all                                  # default since 3.0
+enable.idempotence=true                   # default since 3.0, no duplicates on retry
+retries=2147483647                        # default; retry until delivery.timeout.ms
+delivery.timeout.ms=120000                # total time to keep trying (2 min)
+max.in.flight.requests.per.connection=5   # ≤ 5 keeps ordering with idempotence
+```
+
+And in code: **check the send result** (callback or `get()`), don't fire and forget. Call **`flush()`/`close()`** on shutdown so buffered messages aren't lost.
+
+#### Consumer settings
+
+```properties
+enable.auto.commit=false                  # commit yourself
+isolation.level=read_committed            # only if producers use transactions
+```
+
+**Process, then commit** (at-least-once), and make processing **idempotent** so the occasional repeat is harmless.
+
+#### A note on disk flushing (fsync)
+
+Kafka **doesn't fsync every message** by default. Writes go to the OS **page cache**, and the OS flushes later. Durability comes from **several replicas**, not from one disk sync. That's why replicas should be in **different zones** (`broker.rack`): a power cut on all three at once is what could lose unflushed data.
+
+#### Failure scenarios (RF 3, min ISR 2, acks=all, idempotent producer)
+
+| # | What fails | What happens | Data loss? |
+|---|---|---|---|
+| 1 | One **follower** broker | Drops out of ISR (ISR = 2). Writes and reads carry on | No |
+| 2 | The **leader** broker | Controller elects a new leader from ISR in seconds. Producer gets `NOT_LEADER_OR_FOLLOWER`, retries; idempotence prevents duplicates | No |
+| 3 | **Two** brokers | ISR = 1 < min ISR. `acks=all` writes fail with `NotEnoughReplicasException`. Reads still work | No |
+| 4 | **All three** brokers | Partition offline until brokers return. Only risk: unflushed page cache if they all lose power together | Rare (use zones) |
+| 5 | A **slow follower** | Holds back the HW until `replica.lag.time.max.ms` (30 s) drops it from ISR | No |
+| 6 | **Whole zone** goes down | With rack awareness, other zones still hold copies; new leaders elected there | No |
+| 7 | **Network split** isolates the leader | It can't reach followers, so `acks=all` writes fail there. Controller elects a new leader; the old one is **fenced** by the higher leader epoch | No |
+| 8 | **Producer** crashes after send, before ack | On restart the app resends. Idempotence only covers one producer session, so use a **`transactional.id`** or idempotent consumers to avoid duplicates | No (maybe duplicate) |
+| 9 | **Consumer** crashes after processing, before commit | Reprocessed after restart (at-least-once). Idempotent processing makes it harmless | No (maybe duplicate) |
+
+**Same scenario 2 with `acks=1`:** the leader acknowledged messages the followers never got, so those messages are **lost**. That's the key contrast to give in an interview.
+
+### Points to tell the interviewer
+
+#### Must say
+
+- Durability is a **chain**: producer + broker + consumer. The weakest link wins
+- Broker/topic: **RF 3**, **min.insync.replicas 2**, **unclean leader election off**
+- Producer: **`acks=all`** + **idempotence** + retries within **`delivery.timeout.ms`**, and **check send results**
+- Consumer: **manual commit after processing** + **idempotent processing**
+- **1 broker down → no impact. 2 down → writes stop, no loss.** Leader failure → new leader from ISR in seconds
+- With **`acks=1`**, a leader crash **loses** messages the followers didn't get
+
+#### Good to add
+
+- **Rack awareness** (`broker.rack`): survive a zone outage
+- **`auto.create.topics.enable=false`** so topics don't appear with RF 1
+- Kafka **doesn't fsync each message**; it relies on replicas, so spread them across zones
+- **Network split:** the old leader is **fenced** by the leader epoch
+- Idempotence covers **one producer session**; across restarts use a **`transactional.id`** or idempotent consumers
+- **`flush()`/`close()`** the producer on shutdown
+
+#### One-line scripts
+
+- "For durability I use RF 3, min ISR 2, `acks=all` with idempotence, unclean election off, and consumers that commit after processing."
+- "That setup survives any single broker failure with no impact, and with two down it stops writes rather than losing data."
+- "Kafka's durability comes from replication across zones, not from fsyncing every message."
+
+### Interview answer
+
+> "I think of durability as a chain across the producer, the brokers and the consumer. On the broker side I'd use replication factor 3, `min.insync.replicas` 2, unclean leader election disabled, and `broker.rack` so replicas sit in different availability zones. On the producer side, `acks=all` with idempotence enabled, retries bounded by `delivery.timeout.ms`, and the application actually checks the send result instead of firing and forgetting. On the consumer side, auto-commit off, commit only after processing, and processing that's idempotent so a replay is harmless. With that setup, losing one broker has no impact: if it was a leader, the controller elects a new one from the ISR within seconds and producers retry without duplicates. Losing two brokers makes `acks=all` writes fail with `NotEnoughReplicasException`, but nothing acknowledged is lost and reads keep working. The contrast is `acks=1`, where a leader crash loses whatever the followers hadn't copied. Kafka doesn't fsync every message, it relies on having several replicas, which is why spreading them across zones matters."
+
+### Mistakes I made
+
+### My questions
+
+### Likely interview questions
+
+- **How would you configure Kafka so no message is lost?** → RF 3, min ISR 2, unclean election off, `acks=all` + idempotence, check send results, consumers commit after processing.
+- **RF 3, min ISR 2: one broker dies. Impact?** → None. If it was a leader, a new one is elected from the ISR and producers retry.
+- **Two brokers die?** → `acks=all` writes fail (`NotEnoughReplicasException`), reads work, no data lost.
+- **Leader dies with `acks=1`?** → Messages the followers hadn't copied are lost.
+- **Does Kafka fsync every message?** → No. It relies on replication; spread replicas across zones.
+- **Why disable `auto.create.topics.enable`?** → Auto-created topics can get weak defaults (e.g. RF 1).
+- **What happens in a network partition that isolates the leader?** → Its `acks=all` writes fail, a new leader is elected, the old one is fenced by the leader epoch.
+- **Producer crashes and resends after restart. Duplicates?** → Possibly; idempotence is per session. Use a `transactional.id` or idempotent consumers.
+- **Consumer crashes after processing but before committing?** → The batch is reprocessed; idempotent processing makes it harmless.
+- **Why is durability "a chain"?** → Producer, broker and consumer settings all matter; one weak link loses data.
