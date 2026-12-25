@@ -2306,6 +2306,12 @@ Broker **crash/restart**, **slow disk** or overload, long **GC pause**, **networ
 
 ### My questions
 
+#### RF 3, min ISR 2: what if the leader can't get the write onto both followers?
+
+- **One follower falls behind:** ISR = leader + 1 follower = 2. That's ≥ min ISR, so `acks=all` writes **keep working**.
+- **Both followers fall behind:** ISR = only the leader = 1. That's < min ISR, so Kafka **rejects** the write with `NotEnoughReplicasException`. Nothing is stored with too few copies, everything already acknowledged is safe, and consumers keep reading.
+- **The leader's own disk dies:** the leader goes down, and a **new leader is chosen from the ISR**, which has every acknowledged message.
+
 ### Likely interview questions
 
 - **What is the ISR?** → The replicas fully caught up with the leader, including the leader.
@@ -2318,3 +2324,106 @@ Broker **crash/restart**, **slow disk** or overload, long **GC pause**, **networ
 - **Does `min.insync.replicas` affect `acks=1` producers?** → No, only `acks=all`.
 - **Why choose the new leader from the ISR?** → ISR replicas have every acknowledged message.
 - **What is an under-replicated partition and why monitor it?** → ISR smaller than the replica list. Early warning before data is at risk.
+
+## 5.3 The high watermark: what consumers are allowed to read
+
+### Explanation
+
+**The problem:** the leader has offset 105 but followers haven't copied it yet. A consumer reads 105. The leader crashes, and a follower without 105 becomes leader. The consumer has processed a message the cluster now says **never existed**, and different consumers see **different histories**. The **high watermark** prevents this.
+
+#### Two offsets
+
+- **Log End Offset (LEO):** the **next offset to be written** on a replica. Each replica has its own.
+- **High Watermark (HW):** everything below it is on **every ISR replica**. **HW = smallest LEO in the ISR.**
+
+```
+                 offsets present     LEO
+Leader (B1)      0 … 107             108
+Follower (B2)    0 … 105             106
+Follower (B3)    0 … 103             104   ← slowest in ISR
+
+High watermark = min(108, 106, 104) = 104  → consumers read 0 … 103
+```
+
+Offsets 104–107 exist on the leader but stay **hidden** until the slowest in-sync follower has them.
+
+**Analogy:** a teacher (leader) writes 10 lines on the board, students (followers) have copied only 8. The 8 lines in everyone's notebook are "safe", so consumers may read only those. If the teacher leaves and a student takes over, lines 9–10 aren't in their notebook.
+
+#### How the HW moves
+
+1. Producer writes; leader's LEO grows. 2. Followers fetch; their fetch offsets tell the leader their LEO. 3. Leader sets **HW = min LEO of ISR**. 4. Leader sends the HW to followers **in fetch responses**. 5. Consumers can now read the new messages.
+
+**"Committed message"** here = below the HW. It is **not** the same as committing **consumer offsets**.
+
+#### Link to `acks`
+
+- **`acks=all`:** producer's reply comes when the HW passes its message, so "acknowledged" ≈ "visible".
+- **`acks=1`:** producer hears back sooner, but **consumers still wait for the HW**. `acks=1` doesn't make messages reach consumers faster, it just risks losing them.
+
+#### A slow follower holds back the HW
+
+HW follows the **slowest** ISR replica, so a slow follower delays reads and `acks=all` replies, until `replica.lag.time.max.ms` drops it from the ISR.
+
+#### Leader failure: messages above the HW
+
+Leader B1 (0…107, HW 104) crashes, B2 (0…105) becomes leader. Offsets 104–107 were **never acknowledged** with `acks=all` and **never read**. When B1 returns as a follower it **truncates** its log to match the new leader. So **anything read or acknowledged (`acks=all`) survives**. Modern Kafka uses the **leader epoch** (a counter bumped on each leadership change) to pick the truncation point safely; old HW-based truncation could lose data in rare cases.
+
+#### In practice
+
+- **Consumer lag = HW − committed offset** (the consumer's "end of partition" is the HW, not the leader's LEO).
+- `read_committed` consumers read only up to the **Last Stable Offset (LSO)**, which is ≤ HW and stops before any open transaction.
+
+### Points to tell the interviewer
+
+#### Must say
+
+- **LEO** = next offset to write on a replica. **HW** = **smallest LEO in the ISR**
+- **Consumers read only below the HW**, so they never see a message that could disappear
+- Why: a message only on the leader could be lost if the leader fails before followers copy it
+- Leader learns follower positions from **fetch requests**, sends the HW back in **fetch responses**
+- `acks=all` reply ≈ HW passing the message. `acks=1` replies sooner, but **consumers still wait for the HW**
+- On leader failure, messages above the HW may be **truncated**, but nobody **acknowledged** (`acks=all`) or **read** them
+
+#### Good to add
+
+- "Committed message" (below HW) ≠ consumer **offset commit**
+- A **slow ISR follower holds back the HW** until it's dropped after `replica.lag.time.max.ms`
+- Modern Kafka uses **leader epochs** for safe truncation
+- **Lag = HW − committed offset**. `read_committed` consumers stop at the **LSO** (≤ HW)
+
+#### One-line scripts
+
+- "The high watermark is the smallest log end offset in the ISR, and consumers can't read past it."
+- "Consumers only see data that's on every in-sync replica, so a leader failure never takes back something they've read."
+- "`acks=1` makes the producer's reply faster, not the consumer's view."
+
+### Interview answer
+
+> "Every replica has a log end offset, the next offset it will write. The leader also tracks the high watermark, which is the smallest log end offset across the in-sync replicas, so everything below it is on every in-sync replica. Consumers are only allowed to read up to the high watermark. That matters because if consumers could read a message that existed only on the leader, and the leader crashed before followers copied it, the new leader wouldn't have it, and consumers would have seen a message the cluster then lost. The leader learns each follower's position from their fetch requests, advances the high watermark, and passes it to followers in the fetch responses. With `acks=all`, the producer is acknowledged roughly when the high watermark passes its message. With `acks=1` the producer hears back sooner, but consumers still can't see the message until it's replicated. If a leader fails, messages above the high watermark may be truncated, but none of them were acknowledged with `acks=all` or read by any consumer. Modern Kafka uses leader epochs to decide that truncation point safely."
+
+### Mistakes I made
+
+### My questions
+
+#### Leader has up to 107, B2 up to 105, B3 up to 103. What can consumers read?
+
+- Both followers in the ISR → HW follows the **slowest** (B3) → consumers read **up to 103**.
+- If B3 stays behind too long and is dropped from the ISR → HW follows B2 → consumers read **up to 105**.
+
+#### "If the leader dies, won't we lose 104–107?"
+
+Those messages were on the leader only, so yes, they can be truncated. But with **`acks=all`** the producer was **never told they were saved** (the leader acknowledges only once every ISR replica has the message). The producer sees a timeout or error and **retries**, and the new leader takes them. And no consumer read them, because they were above the HW. So **nothing acknowledged is lost**.
+With **`acks=1`**, the leader would already have said "saved", so those messages would be **really lost**.
+
+### Likely interview questions
+
+- **What is the high watermark?** → The smallest log end offset in the ISR. Messages below it are on all in-sync replicas.
+- **What is the log end offset?** → The next offset to be written on a replica.
+- **Why can't consumers read up to the leader's LEO?** → Those messages may not be replicated yet and could disappear if the leader fails.
+- **What does "committed message" mean in replication?** → A message below the HW. Not a consumer offset commit.
+- **How do followers learn the HW?** → From the leader's fetch responses.
+- **Does `acks=1` make messages visible to consumers faster?** → No. Consumers still wait for the HW.
+- **What holds back the HW?** → The slowest follower in the ISR, until it's removed after `replica.lag.time.max.ms`.
+- **What happens to messages above the HW when the leader fails?** → They may be truncated, but they were never acknowledged (`acks=all`) or read.
+- **What is a leader epoch?** → A counter that increases on each leadership change, used to find safe truncation points.
+- **How is consumer lag measured?** → HW minus committed offset (LSO for `read_committed`).
